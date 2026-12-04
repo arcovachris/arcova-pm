@@ -360,7 +360,7 @@ function CreateProjectModal({ onClose, onCreate }) {
       <div
         onClick={() => setVisibility(value)}
         style={{
-          border: `1px solid ${selected ? "#3b82f6" : c.border}`,
+          border: `1px solid ${selected ? "#3f7186" : c.border}`,
           background: selected ? (c.bgCardHover || c.bgCard) : c.bgCard,
           borderRadius: 10,
           padding: "12px 14px",
@@ -371,8 +371,8 @@ function CreateProjectModal({ onClose, onCreate }) {
           transition: "border-color 0.12s, background 0.12s",
         }}
       >
-        <div style={{ marginTop: 2, width: 16, height: 16, borderRadius: "50%", border: `2px solid ${selected ? "#3b82f6" : c.border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          {selected && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#3b82f6" }} />}
+        <div style={{ marginTop: 2, width: 16, height: 16, borderRadius: "50%", border: `2px solid ${selected ? "#3f7186" : c.border}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          {selected && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#3f7186" }} />}
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: c.text, fontFamily: FONT, display: "flex", alignItems: "center", gap: 6 }}>
@@ -423,7 +423,7 @@ function CreateProjectModal({ onClose, onCreate }) {
                 <input
                   value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="e.g. Simmons Flooring OS"
                   style={{ width: "100%", padding: "10px 12px", border: `1px solid ${c.border}`, borderRadius: 8, fontSize: 14, fontFamily: FONT, marginTop: 4, boxSizing: "border-box", outline: "none", background: c.bgInput, color: c.text }}
-                  onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")}
                   onBlur={(e) => (e.currentTarget.style.borderColor = c.border)}
                   onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); }}
                 />
@@ -433,7 +433,7 @@ function CreateProjectModal({ onClose, onCreate }) {
                 <textarea
                   value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Brief description of the project scope..."
                   style={{ width: "100%", padding: "10px 12px", border: `1px solid ${c.border}`, borderRadius: 8, fontSize: 13, fontFamily: FONT, marginTop: 4, resize: "vertical", boxSizing: "border-box", outline: "none", background: c.bgInput, color: c.text }}
-                  onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")}
                   onBlur={(e) => (e.currentTarget.style.borderColor = c.border)}
                 />
               </div>
@@ -613,7 +613,7 @@ export default function ProjectsView({ projects, activeProjectId, onProjectChang
                   {!isActive && (
                     <button onClick={() => onProjectChange(p.id)}
                       style={{ padding: "7px 14px", borderRadius: 6, border: `1px solid ${c.border}`, background: c.bgCard, color: c.textSecondary, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}
-                      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#3b82f6"; e.currentTarget.style.color = "#3b82f6"; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#3f7186"; e.currentTarget.style.color = "#3f7186"; }}
                       onMouseLeave={(e) => { e.currentTarget.style.borderColor = c.border; e.currentTarget.style.color = c.textSecondary; }}>
                       Switch
                     </button>

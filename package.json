@@ -1,5 +1,5 @@
 {
-  "name": "arcova-pm-temp",
+  "name": "project-hq",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,6 +12,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.103.0",
     "jspdf": "^4.2.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },

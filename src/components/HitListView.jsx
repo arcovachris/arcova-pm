@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import jsPDF from "jspdf";
-import { FONT, BRAD_MAX, STATUSES, PRIORITIES } from "../utils/constants";
+import { FONT, STATUSES, PRIORITIES } from "../utils/constants";
 import { fD, parseDeps, pD } from "../utils/helpers";
 import { generateHitList, getTaskRisks } from "../utils/risks";
 import { useColors } from "../lib/theme.jsx";
@@ -13,19 +13,19 @@ export default function HitListView({ tasks, onTaskClick }) {
 
   // Status breakdown
   const statusCounts = useMemo(() => STATUSES.map((s) => ({ label: s, count: tasks.filter((t) => t.status === s).length })), [tasks]);
-  const priorityCounts = useMemo(() => PRIORITIES.map((p) => ({ label: p, count: tasks.filter((t) => t.priority === p && t.status !== "Done").length })), [tasks]);
+  const priorityCounts = useMemo(() => PRIORITIES.map((p) => ({ label: p, count: tasks.filter((t) => t.priority === p && !["Complete", "Canceled"].includes(t.status)).length })), [tasks]);
 
   // Milestones: tasks with due dates coming up, sorted by date
   const milestones = useMemo(() =>
     tasks
-      .filter((t) => t.due && t.status !== "Done" && t.priority !== "Low" && pD(t.due) >= new Date())
+      .filter((t) => t.due && !["Complete", "Canceled"].includes(t.status) && t.priority !== "Low" && pD(t.due) >= new Date())
       .sort((a, b) => new Date(a.due) - new Date(b.due))
       .slice(0, 10),
     [tasks]
   );
 
   const riskyTasks = useMemo(() =>
-    tasks.filter((t) => getTaskRisks(t, tasks).some((r) => ["overdue", "stale", "dep", "brad"].includes(r.type))),
+    tasks.filter((t) => getTaskRisks(t, tasks).some((r) => ["overdue", "stale", "stalled", "blocked", "dep"].includes(r.type))),
     [tasks]
   );
 
@@ -54,35 +54,35 @@ export default function HitListView({ tasks, onTaskClick }) {
     const addLine = () => { y += 4; pdf.setDrawColor(230); pdf.line(M, y, W - M, y); y += 10; };
 
     // Header
-    addText("ARCOVA PM \u2014 STATUS REPORT", 18, "#0f172a", "bold");
+    addText("PROJECT HQ \u2014 STATUS REPORT", 18, "#1d2733", "bold");
     y += 2;
-    addText(today, 10, "#64748b", "normal");
+    addText(today, 10, "#5c6670", "normal");
     y += 8;
     addLine();
 
     // Summary stats
-    addText("SUMMARY", 11, "#64748b", "bold");
+    addText("SUMMARY", 11, "#5c6670", "bold");
     y += 4;
     const stats = [
       `Total Tasks: ${tasks.length}`,
       `Active: ${d.totalActive}  |  Done: ${d.totalDone}  (${completionPct}%)`,
       `Overdue: ${d.overdue.length}  |  Blocked: ${d.blocked.length}  |  At Risk: ${riskyTasks.length}`,
     ];
-    stats.forEach((s) => addText(s, 10, "#0f172a", "normal"));
+    stats.forEach((s) => addText(s, 10, "#1d2733", "normal"));
     y += 6;
     addLine();
 
     // Status breakdown
-    addText("STATUS BREAKDOWN", 11, "#64748b", "bold");
+    addText("STATUS BREAKDOWN", 11, "#5c6670", "bold");
     y += 4;
-    statusCounts.forEach((s) => addText(`${s.label}: ${s.count}`, 10, "#0f172a", "normal"));
+    statusCounts.forEach((s) => addText(`${s.label}: ${s.count}`, 10, "#1d2733", "normal"));
     y += 6;
     addLine();
 
     // Section helper
     const addSection = (title, items, showDue) => {
       if (!items.length) return;
-      addText(title.toUpperCase() + ` (${items.length})`, 11, "#64748b", "bold");
+      addText(title.toUpperCase() + ` (${items.length})`, 11, "#5c6670", "bold");
       y += 4;
       items.forEach((t) => {
         const line = `\u2022 ${t.title}  \u2014  ${t.owner}${showDue && t.due ? `  (${fD(t.due)})` : ""}`;
@@ -101,7 +101,7 @@ export default function HitListView({ tasks, onTaskClick }) {
 
     // Upcoming milestones
     if (milestones.length) {
-      addText("UPCOMING MILESTONES", 11, "#64748b", "bold");
+      addText("UPCOMING MILESTONES", 11, "#5c6670", "bold");
       y += 4;
       milestones.forEach((t) => {
         const overdue = t.due && pD(t.due) < new Date();
@@ -115,15 +115,15 @@ export default function HitListView({ tasks, onTaskClick }) {
     pdf.setFontSize(8);
     pdf.setTextColor("#94a3b8");
     pdf.setFont("helvetica", "normal");
-    pdf.text(`Generated ${new Date().toLocaleString()}  \u2014  Arcova Advisors  \u2014  Confidential`, M, y);
+    pdf.text(`Generated ${new Date().toLocaleString()}  \u2014  PROJECT HQ  \u2014  Confidential`, M, y);
 
-    pdf.save(`arcova-os-status-${new Date().toISOString().slice(0, 10)}.pdf`);
+    pdf.save(`project-hq-status-${new Date().toISOString().slice(0, 10)}.pdf`);
   };
 
   // ── Clipboard ──
   const copyToClipboard = () => {
     const txt = [
-      `ARCOVA PM HIT LIST \u2014 ${today}`,
+      `PROJECT HQ HIT LIST \u2014 ${today}`,
       `\nActive: ${d.totalActive} | Done: ${d.totalDone} | Overdue: ${d.overdue.length} | Blocked: ${d.blocked.length}`,
       d.overdue.length ? `\nOVERDUE:\n${d.overdue.map((t) => `  - ${t.title} (${t.owner}, due ${fD(t.due)})`).join("\n")}` : "",
       d.dueThisWeek.length ? `\nDUE THIS WEEK:\n${d.dueThisWeek.map((t) => `  - ${t.title} (${t.owner}, due ${fD(t.due)})`).join("\n")}` : "",
@@ -162,9 +162,9 @@ export default function HitListView({ tasks, onTaskClick }) {
       {/* Summary cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: 10, marginBottom: 20 }}>
         {[
-          { l: "Total", v: tasks.length, c: "#64748b" },
-          { l: "Active", v: d.totalActive, c: "#3b82f6" },
-          { l: "Done", v: d.totalDone, c: "#22c55e" },
+          { l: "Total", v: tasks.length, c: "#5c6670" },
+          { l: "Active", v: d.totalActive, c: "#3f7186" },
+          { l: "Complete", v: d.totalDone, c: "#22c55e" },
           { l: "Overdue", v: d.overdue.length, c: "#ef4444" },
           { l: "Blocked", v: d.blocked.length, c: "#a855f7" },
           { l: "At Risk", v: riskyTasks.length, c: "#f97316" },
@@ -197,7 +197,7 @@ export default function HitListView({ tasks, onTaskClick }) {
           <div style={{ display: "flex", borderRadius: 6, overflow: "hidden", height: 24, background: c.borderSubtle }}>
             {statusCounts.filter((s) => s.count > 0).map((s) => {
               const pct = (s.count / tasks.length) * 100;
-              const colors = { Backlog: "#94a3b8", "To Do": "#3b82f6", "In Progress": "#eab308", "In Review": "#f97316", Done: "#22c55e" };
+              const colors = { "Not Started": "#9b9b95", "In Progress": "#3f7186", Blocked: "#c8473f", Complete: "#3f9a5c", Canceled: "#b8b2a7" };
               return (
                 <div key={s.label} title={`${s.label}: ${s.count}`} style={{ width: `${pct}%`, background: colors[s.label], display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700, color: "#fff", fontFamily: FONT, minWidth: s.count > 0 ? 24 : 0 }}>
                   {pct > 8 ? s.count : ""}
@@ -210,7 +210,7 @@ export default function HitListView({ tasks, onTaskClick }) {
         {/* Circle / donut chart */}
         {chartMode === "circle" && (() => {
           const total = tasks.length || 1;
-          const colors = { Backlog: "#94a3b8", "To Do": "#3b82f6", "In Progress": "#eab308", "In Review": "#f97316", Done: "#22c55e" };
+          const colors = { "Not Started": "#9b9b95", "In Progress": "#3f7186", Blocked: "#c8473f", Complete: "#3f9a5c", Canceled: "#b8b2a7" };
           const r = 60, cx = 70, cy = 70, sw = 14;
           const circumference = 2 * Math.PI * r;
           let offset = 0;
@@ -243,7 +243,7 @@ export default function HitListView({ tasks, onTaskClick }) {
         {chartMode === "histogram" && (() => {
           const maxH = 100; // max bar height in px
           const max = Math.max(...statusCounts.map((s) => s.count), 1);
-          const colors = { Backlog: "#94a3b8", "To Do": "#3b82f6", "In Progress": "#eab308", "In Review": "#f97316", Done: "#22c55e" };
+          const colors = { "Not Started": "#9b9b95", "In Progress": "#3f7186", Blocked: "#c8473f", Complete: "#3f9a5c", Canceled: "#b8b2a7" };
           return (
             <div style={{ display: "flex", alignItems: "flex-end", gap: 12, height: maxH + 40, paddingTop: 20 }}>
               {statusCounts.map((s) => {
@@ -264,7 +264,7 @@ export default function HitListView({ tasks, onTaskClick }) {
         {chartMode === "bar" && (
           <div style={{ display: "flex", gap: 16, marginTop: 10, flexWrap: "wrap" }}>
             {statusCounts.map((s) => {
-              const colors = { Backlog: "#94a3b8", "To Do": "#3b82f6", "In Progress": "#eab308", "In Review": "#f97316", Done: "#22c55e" };
+              const colors = { "Not Started": "#9b9b95", "In Progress": "#3f7186", Blocked: "#c8473f", Complete: "#3f9a5c", Canceled: "#b8b2a7" };
               return (
                 <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontFamily: FONT, color: c.textSecondary }}>
                   <span style={{ width: 8, height: 8, borderRadius: 2, background: colors[s.label] }} />
@@ -298,7 +298,7 @@ export default function HitListView({ tasks, onTaskClick }) {
                     <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
                     <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
                     <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3b82f6", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
+                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
                     ))}</div>
                   </div>
                 );
@@ -327,7 +327,7 @@ export default function HitListView({ tasks, onTaskClick }) {
                     <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
                     <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
                     <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3b82f6", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
+                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
                     ))}</div>
                   </div>
                 );
@@ -342,7 +342,7 @@ export default function HitListView({ tasks, onTaskClick }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 20 }}>
         {/* Due This Week */}
         <div style={card}>
-          <div style={{ ...sectionTitle, color: "#3b82f6" }}>Due This Week ({d.dueThisWeek.length})</div>
+          <div style={{ ...sectionTitle, color: "#3f7186" }}>Due This Week ({d.dueThisWeek.length})</div>
           {d.dueThisWeek.length === 0 ? (
             <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div>
           ) : (
@@ -356,11 +356,11 @@ export default function HitListView({ tasks, onTaskClick }) {
                 return (
                   <div key={i} onClick={() => onTaskClick && onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", borderBottom: i < d.dueThisWeek.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
                     onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
-                    <div style={tdStyle}><span style={badge("#3b82f6")}>{fD(t.due)}</span></div>
+                    <div style={tdStyle}><span style={badge("#3f7186")}>{fD(t.due)}</span></div>
                     <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
                     <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
                     <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3b82f6", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
+                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
                     ))}</div>
                   </div>
                 );
@@ -389,7 +389,7 @@ export default function HitListView({ tasks, onTaskClick }) {
                     <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
                     <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
                     <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3b82f6", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
+                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
                     ))}</div>
                   </div>
                 );
@@ -418,7 +418,7 @@ export default function HitListView({ tasks, onTaskClick }) {
                     <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
                     <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
                     <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3b82f6", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
+                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
                     ))}</div>
                   </div>
                 );

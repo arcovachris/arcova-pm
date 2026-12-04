@@ -78,10 +78,10 @@ export default function SharedProjectView({ token }) {
 
   const stats = useMemo(() => {
     const total = tasks.length;
-    const done = tasks.filter((t) => t.status === "Done").length;
-    const active = tasks.filter((t) => ["To Do", "In Progress", "In Review"].includes(t.status)).length;
+    const done = tasks.filter((t) => t.status === "Complete").length;
+    const active = tasks.filter((t) => ["Not Started", "In Progress", "Blocked"].includes(t.status)).length;
     const today = new Date().toISOString().slice(0, 10);
-    const overdue = tasks.filter((t) => t.due && t.due < today && t.status !== "Done").length;
+    const overdue = tasks.filter((t) => t.due && t.due < today && !["Complete", "Canceled"].includes(t.status)).length;
     return { total, done, active, overdue };
   }, [tasks]);
 
@@ -112,7 +112,7 @@ export default function SharedProjectView({ token }) {
           <div style={{ fontSize: 36, marginBottom: 12 }}>&#128274;</div>
           <div style={{ fontSize: 17, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 8 }}>Link unavailable</div>
           <div style={{ fontSize: 13, color: c.textMuted, fontFamily: FONT, lineHeight: 1.55 }}>{error}</div>
-          <a href="/" style={{ display: "inline-block", marginTop: 20, padding: "9px 20px", borderRadius: 8, background: c.accent, color: "#fff", fontSize: 13, fontWeight: 600, textDecoration: "none", fontFamily: FONT }}>Go to Arcova PM</a>
+          <a href="/" style={{ display: "inline-block", marginTop: 20, padding: "9px 20px", borderRadius: 8, background: c.accent, color: "#fff", fontSize: 13, fontWeight: 600, textDecoration: "none", fontFamily: FONT }}>Go to PROJECT HQ</a>
         </div>
       </div>
     );
@@ -120,7 +120,7 @@ export default function SharedProjectView({ token }) {
 
   const tabBtn = (id, label) => (
     <button onClick={() => setView(id)} style={{
-      padding: "10px 18px", border: "none", borderBottom: view === id ? `2px solid ${c.accentBlue || "#3b82f6"}` : "2px solid transparent",
+      padding: "10px 18px", border: "none", borderBottom: view === id ? `2px solid ${c.accentBlue || "#3f7186"}` : "2px solid transparent",
       background: "none", color: view === id ? c.text : c.textMuted, fontSize: 13, fontWeight: view === id ? 700 : 500,
       cursor: "pointer", fontFamily: FONT,
     }}>{label}</button>
@@ -131,7 +131,7 @@ export default function SharedProjectView({ token }) {
       {/* Public header */}
       <div style={{ background: c.bgCard, borderBottom: `1px solid ${c.border}`, padding: "14px 28px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: c.text, whiteSpace: "nowrap" }}>Arcova PM</div>
+          <div style={{ fontSize: 20, fontWeight: 500, color: c.wordmark, whiteSpace: "nowrap", fontFamily: "'Newsreader', Georgia, serif" }}>PROJECT HQ</div>
           <span style={{ fontSize: 10, fontWeight: 600, color: "#ca8a04", background: "#fefce8", padding: "3px 8px", borderRadius: 10, textTransform: "uppercase", letterSpacing: "0.06em" }}>Public view</span>
           <div style={{ fontSize: 13, color: c.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {project.name}
@@ -160,8 +160,8 @@ export default function SharedProjectView({ token }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 24 }}>
           {[
             { label: "Total tasks", val: stats.total, color: c.text },
-            { label: "Active", val: stats.active, color: "#3b82f6" },
-            { label: "Done", val: stats.done, color: "#22c55e" },
+            { label: "Active", val: stats.active, color: "#3f7186" },
+            { label: "Complete", val: stats.done, color: "#22c55e" },
             { label: "Overdue", val: stats.overdue, color: "#ef4444" },
           ].map((s, i) => (
             <div key={i} style={{ background: c.bgCard, border: `1px solid ${c.border}`, borderRadius: 10, padding: 16 }}>
@@ -229,7 +229,7 @@ export default function SharedProjectView({ token }) {
         )}
 
         <div style={{ fontSize: 11, color: c.textMuted, fontFamily: FONT, marginTop: 40, paddingTop: 20, borderTop: `1px solid ${c.borderSubtle}`, textAlign: "center" }}>
-          This is a read-only public view shared by the Arcova team.
+          This is a read-only public view shared by the team.
         </div>
       </div>
     </div>

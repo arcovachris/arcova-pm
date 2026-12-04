@@ -5,65 +5,29 @@ import { uid } from "../utils/helpers";
 import { getTaskRisks } from "../utils/risks";
 import { useColors } from "../lib/theme.jsx";
 import { notifyAssignment } from "../utils/notifications";
+import { fromDb, toDb } from "../lib/taskMapper";
+import { checkStalledReminders } from "../utils/reminders";
 import KanbanView from "./KanbanView";
-import ListView from "./ListView";
-import GanttView from "./GanttView";
 import TaskModal from "./TaskModal";
 import HitListView from "./HitListView";
-import MeetingNotesView from "./MeetingNotesView";
+import AdminView from "./AdminView";
+import WorkflowsView from "./WorkflowsView";
 import NotificationsView from "./NotificationsView";
 import MyStuffView from "./MyStuffView";
 import GetStartedView from "./GetStartedView";
 import Sidebar, { EXPANDED_W, COLLAPSED_W } from "./Sidebar";
 import ProjectsView, { CreateProjectModal } from "./ProjectsView";
 import SettingsView from "./SettingsView";
-
-// Map DB row to app task shape
-function fromDb(row) {
-  return {
-    id: row.id,
-    title: row.title,
-    owner: row.owner,
-    status: row.status,
-    priority: row.priority,
-    phase: row.phase,
-    start: row.start_date || "",
-    due: row.due_date || "",
-    notes: row.notes || "",
-    created: row.created_at || "",
-    deps: row.deps || "",
-    project_id: row.project_id || "",
-    is_personal: row.is_personal || false,
-  };
-}
-
-// Map app task shape to DB row
-function toDb(task, projectId) {
-  return {
-    id: task.id,
-    title: task.title,
-    owner: task.owner,
-    status: task.status,
-    priority: task.priority,
-    phase: task.phase,
-    start_date: task.start || null,
-    due_date: task.due || null,
-    notes: task.notes || "",
-    deps: task.deps || "",
-    created_at: task.created || new Date().toISOString().slice(0, 10),
-    updated_at: new Date().toISOString(),
-    project_id: task.project_id || projectId || "",
-    is_personal: task.is_personal || false,
-  };
-}
+import ProofsView from "./proofing/ProofsView";
 
 export default function Board({ user, onSignOut }) {
   const c = useColors();
   const [tasks, setTasks] = useState([]);
   const [view, setView] = useState("mystuff");
+  const [mode, setMode] = useState("user"); // 'user' | 'admin'
   const [modal, setModal] = useState(null);
   const [pendingNewTaskId, setPendingNewTaskId] = useState(null);
-  const [defSt, setDefSt] = useState("Backlog");
+  const [defSt, setDefSt] = useState("Not Started");
   const [loaded, setLoaded] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
@@ -148,14 +112,26 @@ export default function Board({ user, onSignOut }) {
   }, [accessLoaded, userRole, accessibleProjectIds]);
 
   const isGuest = userRole === "guest";
+  // Admin tab: real admins, plus the local-dev bypass user so the view can be built without a login
+  const canSeeAdmin = userRole === "admin" || user?.id === "dev-user";
+
+  // Once per session, remind the user about their own stalled tasks (in-app notification)
+  const [remindersChecked, setRemindersChecked] = useState(false);
+  useEffect(() => {
+    if (!loaded || remindersChecked || !user?.email) return;
+    setRemindersChecked(true);
+    const myName = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split("@")[0];
+    checkStalledReminders({ tasks, myName, user }).then((n) => { if (n > 0) setUnreadNotifCount((c) => c + n); });
+  }, [loaded, remindersChecked, tasks, user]);
 
   const save = useCallback(async (t) => {
     if (isGuest) return;
     let prevAssignee = null;
     setTasks((p) => {
       const i = p.findIndex((x) => x.id === t.id);
-      if (i >= 0) { prevAssignee = p[i].owner; const n = [...p]; n[i] = t; return n; }
-      return [...p, t];
+      const stamped = { ...t, updated: new Date().toISOString() };
+      if (i >= 0) { prevAssignee = p[i].owner; const n = [...p]; n[i] = stamped; return n; }
+      return [...p, stamped];
     });
     setModal(null);
     setPendingNewTaskId(null);
@@ -178,7 +154,7 @@ export default function Board({ user, onSignOut }) {
 
   const changeStatus = useCallback(async (id, ns) => {
     if (isGuest) return;
-    setTasks((p) => p.map((t) => (t.id === id ? { ...t, status: ns } : t)));
+    setTasks((p) => p.map((t) => (t.id === id ? { ...t, status: ns, updated: new Date().toISOString() } : t)));
     const { error } = await supabase.from("tasks").update({ status: ns, updated_at: new Date().toISOString() }).eq("id", id);
     if (error) console.error("Failed to update status:", error);
   }, [isGuest]);
@@ -215,7 +191,7 @@ export default function Board({ user, onSignOut }) {
   const addTaskAt = useCallback(async (refId, position) => {
     if (isGuest) return;
     const newTask = {
-      id: uid(), title: "", owner: "Unassigned", status: "Backlog", priority: "Normal",
+      id: uid(), title: "", owner: "Unassigned", status: "Not Started", priority: "Normal",
       phase: "Unphased", start: "", due: "", notes: "",
       created: new Date().toISOString().slice(0, 10), deps: "", project_id: activeProjectId,
     };
@@ -248,9 +224,9 @@ export default function Board({ user, onSignOut }) {
   const riskyCount = tasks.filter((t) => getTaskRisks(t, tasks).some((r) => ["overdue", "stale", "dep"].includes(r.type))).length;
   const counts = {
     total: tasks.length,
-    done: tasks.filter((t) => t.status === "Done").length,
+    done: tasks.filter((t) => t.status === "Complete").length,
     active: tasks.filter((t) => t.status === "In Progress").length,
-    overdue: tasks.filter((t) => t.due && new Date(t.due) < new Date() && t.status !== "Done").length,
+    overdue: tasks.filter((t) => t.due && new Date(t.due) < new Date() && !["Complete", "Canceled"].includes(t.status)).length,
     risk: riskyCount,
   };
 
@@ -262,14 +238,23 @@ export default function Board({ user, onSignOut }) {
 
   return (
     <div style={{ fontFamily: FONT, background: c.bg, minHeight: "100vh", color: c.text, "--card-bg": c.bgCard, "--card-hover": c.bgCardHover, "--border": c.border, "--border-subtle": c.borderSubtle, "--text": c.text, "--text-secondary": c.textSecondary, "--text-muted": c.textMuted, "--bg": c.bg, "--bg-input": c.bgInput }}>
-      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
       <Sidebar view={view} onNavigate={handleNavigate} user={user} onSignOut={onSignOut} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((p) => !p)} projects={projects} activeProjectId={activeProjectId} onProjectChange={openProject} onCreateProject={() => setShowCreateProject(true)} unreadNotifCount={unreadNotifCount} userRole={userRole} />
 
       {/* Main content — offset for fixed sidebar, full viewport height, no page scroll */}
       <div style={{ marginLeft: sidebarCollapsed ? COLLAPSED_W : EXPANDED_W, transition: "margin-left 0.2s ease", height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        {/* Top-level mode tabs — User view (everyone) / Admin view (admins) */}
+        <div style={{ flexShrink: 0, background: c.bg, borderBottom: `1px solid ${c.border}`, display: "flex", alignItems: "flex-end", padding: "10px 20px 0", gap: 4 }}>
+          {[{ id: "user", label: "User" }, ...(canSeeAdmin ? [{ id: "admin", label: "Admin" }] : [])].map((m) => {
+            const on = mode === m.id;
+            return (
+              <button key={m.id} onClick={() => setMode(m.id)} style={{ padding: "8px 22px 9px", fontFamily: FONT, fontSize: 13, fontWeight: on ? 600 : 500, color: on ? c.text : c.textSecondary, background: on ? c.bgCard : "transparent", border: `1px solid ${on ? c.border : "transparent"}`, borderBottom: on ? `1px solid ${c.bgCard}` : "1px solid transparent", borderTopLeftRadius: 10, borderTopRightRadius: 10, marginBottom: -1, cursor: "pointer" }}>
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
         {/* Project tab bar — Chrome-style tabs */}
-        <div style={{ flexShrink: 0, background: c.bgCardHover || c.bg, borderBottom: `1px solid ${c.border}`, display: "flex", alignItems: "flex-end", padding: "8px 20px 0", overflowX: "auto", overflowY: "hidden", gap: 4 }}>
+        <div style={{ flexShrink: 0, background: c.bgCardHover || c.bg, borderBottom: `1px solid ${c.border}`, display: mode === "admin" ? "none" : "flex", alignItems: "flex-end", padding: "8px 20px 0", overflowX: "auto", overflowY: "hidden", gap: 4 }}>
           {openProjectIds.map((pid) => {
             const proj = projects.find((p) => p.id === pid);
             const isActive = pid === activeProjectId;
@@ -351,11 +336,15 @@ export default function Board({ user, onSignOut }) {
 
         {/* View area — fills remaining height, scrolls internally */}
         <div style={{ flex: 1, overflow: "auto", padding: "20px 28px 40px", overscrollBehavior: "contain" }}>
-          {view === "get-started" ? (
+          {mode === "admin" ? (
+            <AdminView tasks={tasks.filter((t) => !t.is_personal)} projects={projects} />
+          ) : view === "get-started" ? (
             <GetStartedView user={user} onNavigate={setView} />
           ) : view === "settings" ? (
             <SettingsView user={user} />
-          ) : projects.length === 0 && userRole !== "admin" ? (
+          ) : view === "proofs" ? (
+            <ProofsView projects={projects} />
+          ) : projects.length === 0 && userRole !== "admin" && !["workflows", "projects"].includes(view) ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>&#128274;</div>
               <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 8 }}>No projects yet</h2>
@@ -367,33 +356,32 @@ export default function Board({ user, onSignOut }) {
               </div>
               <button
                 onClick={() => setView("get-started")}
-                style={{ padding: "9px 20px", borderRadius: 8, border: "none", background: c.accentBlue || "#3b82f6", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}
+                style={{ padding: "9px 20px", borderRadius: 8, border: "none", background: c.accentBlue || "#3f7186", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}
               >
                 View Get Started guide
               </button>
             </div>
-          ) : !activeProjectId && ["board", "list", "hitlist", "transcript"].includes(view) ? (
+          ) : !activeProjectId && ["board", "hitlist"].includes(view) ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
               <div style={{ fontSize: 40, marginBottom: 12 }}>&#128269;</div>
               <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 6 }}>Pick a project first</h2>
               <div style={{ fontSize: 13, color: c.textMuted, fontFamily: FONT, maxWidth: 420, lineHeight: 1.55, marginBottom: 18 }}>
-                The {view === "board" ? "Board" : view === "list" ? "Timeline" : view === "hitlist" ? "Hit List" : "Meeting Notes"} view is project-specific. Open the project dropdown in the sidebar, select a project, or click a task on My Stuff to jump into one.
+                The {view === "board" ? "Board" : "Hit List"} view is project-specific. Open the project dropdown in the sidebar, select a project, or click a task on My Stuff to jump into one.
               </div>
               <button
                 onClick={() => setView("mystuff")}
-                style={{ padding: "9px 20px", borderRadius: 8, border: "none", background: c.accentBlue || "#3b82f6", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}
+                style={{ padding: "9px 20px", borderRadius: 8, border: "none", background: c.accentBlue || "#3f7186", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}
               >
                 Back to My Stuff
               </button>
             </div>
           ) : (<>
           {view === "board" && <KanbanView tasks={filtered} allTasks={projectTasks} onTaskClick={(t) => setModal(t)} onAddTask={(s) => { setDefSt(s); setModal("new"); }} onStatusChange={changeStatus} projectId={activeProjectId} />}
-          {view === "list" && <ListView tasks={filtered} allTasks={projectTasks} onTaskClick={(t) => setModal(t)} onUpdateTask={updateTask} onReorder={reorderTask} onAddTaskAt={addTaskAt} onDeleteTask={deleteTask} projectId={activeProjectId} projectPhases={activeProject?.phases} />}
 
           {view === "hitlist" && <HitListView tasks={projectTasks} onTaskClick={(t) => setModal(t)} />}
-          {view === "transcript" && <MeetingNotesView onAddTasks={addTasks} projectId={activeProjectId} projectPhases={activeProject?.phases} />}
           {view === "updates" && <NotificationsView allTasks={projectTasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} projectId={activeProjectId} user={user} />}
           {view === "mystuff" && <MyStuffView user={user} tasks={projectTasks} personalTasks={personalTasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} projectId={activeProjectId} onAddPersonalTask={(t) => { const newTask = { ...t, is_personal: true, project_id: activeProjectId || null }; save(newTask); }} />}
+          {view === "workflows" && <WorkflowsView user={user} projects={projects} onProjectCreated={(p, newTasks) => { setProjects((prev) => [...prev, p]); setTasks((prev) => [...prev, ...newTasks]); openProject(p.id); setView("board"); }} userRole={userRole} />}
           {view === "projects" && <ProjectsView projects={projects} activeProjectId={activeProjectId} onProjectChange={openProject} onProjectsUpdate={setProjects} userRole={userRole} />}
           </>)}
         </div>

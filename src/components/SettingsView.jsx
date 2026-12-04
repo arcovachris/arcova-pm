@@ -44,22 +44,22 @@ export default function SettingsView({ user }) {
 
   // Notifications (localStorage for MVP)
   const [notifs, setNotifs] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("arcova-notifs") || "{}"); } catch { return {}; }
+    try { return JSON.parse(localStorage.getItem("projecthq-notifs") || "{}"); } catch { return {}; }
   });
   const setNotif = (key, val) => {
     const next = { ...notifs, [key]: val };
     setNotifs(next);
-    localStorage.setItem("arcova-notifs", JSON.stringify(next));
+    localStorage.setItem("projecthq-notifs", JSON.stringify(next));
   };
 
   // Workspace prefs (localStorage)
   const [wsPref, setWsPref] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("arcova-ws-prefs") || "{}"); } catch { return {}; }
+    try { return JSON.parse(localStorage.getItem("projecthq-ws-prefs") || "{}"); } catch { return {}; }
   });
   const setWs = (key, val) => {
     const next = { ...wsPref, [key]: val };
     setWsPref(next);
-    localStorage.setItem("arcova-ws-prefs", JSON.stringify(next));
+    localStorage.setItem("projecthq-ws-prefs", JSON.stringify(next));
   };
 
   const loadMembers = async () => {
@@ -149,22 +149,22 @@ export default function SettingsView({ user }) {
     try {
       const signInUrl = window.location.origin;
       const firstName = member.first_name || "there";
-      const text = `Hi ${firstName},\n\nYour Arcova PM account has been approved. You can now sign in at ${signInUrl} using the email and password you created during signup.\n\nIf you've forgotten your password, use the "Forgot password?" link on the sign-in screen.\n\n— Arcova PM`;
+      const text = `Hi ${firstName},\n\nYour PROJECT HQ account has been approved. You can now sign in at ${signInUrl} using the email and password you created during signup.\n\nIf you've forgotten your password, use the "Forgot password?" link on the sign-in screen.\n\n— PROJECT HQ`;
       const html = `<!doctype html>
 <html><body style="margin:0;padding:0;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:32px 16px;">
     <tr><td align="center">
       <table width="520" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;padding:32px;max-width:520px;">
         <tr><td>
-          <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:700;color:#111;">Your Arcova PM account is approved</h1>
+          <h1 style="margin:0 0 16px 0;font-size:20px;font-weight:700;color:#111;">Your PROJECT HQ account is approved</h1>
           <p style="margin:0 0 16px 0;font-size:14px;line-height:1.6;color:#333;">Hi ${firstName},</p>
           <p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#333;">You're all set. Sign in with the email and password you created during signup to get started.</p>
           <p style="margin:0 0 24px 0;">
-            <a href="${signInUrl}" style="display:inline-block;background:#22c55e;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px;">Sign in to Arcova PM</a>
+            <a href="${signInUrl}" style="display:inline-block;background:#22c55e;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px;">Sign in to PROJECT HQ</a>
           </p>
-          <p style="margin:0 0 8px 0;font-size:13px;line-height:1.6;color:#666;">Or paste this link into your browser:<br><a href="${signInUrl}" style="color:#3b82f6;word-break:break-all;">${signInUrl}</a></p>
+          <p style="margin:0 0 8px 0;font-size:13px;line-height:1.6;color:#666;">Or paste this link into your browser:<br><a href="${signInUrl}" style="color:#3f7186;word-break:break-all;">${signInUrl}</a></p>
           <p style="margin:24px 0 0 0;font-size:12px;line-height:1.6;color:#888;">Forgot your password? Use the "Forgot password?" link on the sign-in screen.</p>
-          <p style="margin:24px 0 0 0;font-size:12px;color:#888;border-top:1px solid #eee;padding-top:16px;">— Arcova PM</p>
+          <p style="margin:24px 0 0 0;font-size:12px;color:#888;border-top:1px solid #eee;padding-top:16px;">— PROJECT HQ</p>
         </td></tr>
       </table>
     </td></tr>
@@ -175,7 +175,7 @@ export default function SettingsView({ user }) {
         headers: { "Content-Type": "application/json", ...(await authHeader()) },
         body: JSON.stringify({
           to: member.email,
-          subject: "Your Arcova PM account has been approved",
+          subject: "Your PROJECT HQ account has been approved",
           text,
           html,
         }),
@@ -280,7 +280,6 @@ export default function SettingsView({ user }) {
             { key: "task_assigned", label: "Task Assignments", desc: "Get notified when a task is assigned to you" },
             { key: "comments", label: "Comments", desc: "Get notified when someone comments on your tasks" },
             { key: "due_reminders", label: "Due Date Reminders", desc: "Receive reminders before tasks are due" },
-            { key: "meeting_notes", label: "Meeting Notes Processed", desc: "Get notified when a transcript is processed" },
           ].map((item, i, arr) => (
             <div key={item.key} style={{ ...settingRow, borderBottom: i < arr.length - 1 ? `1px solid ${c.borderSubtle}` : "none" }}>
               <div><div style={{ fontSize: 13, fontWeight: 600, color: c.text, fontFamily: FONT }}>{item.label}</div><div style={{ fontSize: 11, color: c.textMuted, fontFamily: FONT, marginTop: 2 }}>{item.desc}</div></div>
@@ -298,7 +297,7 @@ export default function SettingsView({ user }) {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div>
                 <span style={label}>Default Status</span>
-                <select value={wsPref.defaultStatus || "Backlog"} onChange={(e) => setWs("defaultStatus", e.target.value)} style={input}>
+                <select value={wsPref.defaultStatus || "Not Started"} onChange={(e) => setWs("defaultStatus", e.target.value)} style={input}>
                   {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>

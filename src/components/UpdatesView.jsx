@@ -22,7 +22,7 @@ function formatDate(date) {
 
 function AvatarInitial({ name, size = 32 }) {
   const initial = (name || "?")[0].toUpperCase();
-  const colors = ["#6366f1", "#3b82f6", "#0ea5e9", "#14b8a6", "#f97316", "#ef4444", "#8b5cf6"];
+  const colors = ["#6366f1", "#3f7186", "#0ea5e9", "#14b8a6", "#f97316", "#ef4444", "#8b5cf6"];
   const color = colors[name.charCodeAt(0) % colors.length];
   return (
     <div style={{
@@ -41,7 +41,7 @@ function RenderBody({ text }) {
     <span>
       {parts.map((part, i) => {
         if (part.startsWith("@") && TEAM.some((t) => part === `@${t}`)) {
-          return <span key={i} style={{ color: "#3b82f6", fontWeight: 600, background: "#eff6ff", padding: "0 3px", borderRadius: 3 }}>{part}</span>;
+          return <span key={i} style={{ color: "#3f7186", fontWeight: 600, background: "#e8f0f2", padding: "0 3px", borderRadius: 3 }}>{part}</span>;
         }
         return <span key={i}>{part}</span>;
       })}

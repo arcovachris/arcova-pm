@@ -86,9 +86,9 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
     width: "100%",
     padding: "11px 14px",
     borderRadius: 8,
-    border: "1px solid #1e1e1e",
-    background: "#141414",
-    color: "#e5e5e5",
+    border: "1px solid #e6e0d6",
+    background: "#ffffff",
+    color: "#1d2733",
     fontSize: 14,
     fontFamily: FONT,
     outline: "none",
@@ -100,7 +100,7 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
     <div
       style={{
         minHeight: "100vh",
-        background: "#0a0a0a",
+        background: "#f8f5f0",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -110,20 +110,20 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
     >
       <div
         style={{
-          background: "#141414",
-          border: "1px solid #1e1e1e",
+          background: "#ffffff",
+          border: "1px solid #e6e0d6",
           borderRadius: 16,
           padding: "44px 40px",
           textAlign: "center",
           maxWidth: 400,
           width: "100%",
-          boxShadow: "0 25px 50px rgba(0,0,0,0.5)",
+          boxShadow: "0 20px 50px rgba(60,45,20,0.10)",
         }}
       >
-        <div style={{ fontSize: 28, fontWeight: 700, color: "#e5e5e5", marginBottom: 6 }}>
-          Arcova PM
+        <div style={{ fontSize: 32, fontWeight: 500, color: "#2c5565", marginBottom: 6, fontFamily: "'Newsreader', Georgia, serif", letterSpacing: "0.01em" }}>
+          PROJECT HQ
         </div>
-        <div style={{ fontSize: 13, color: "#888888", marginBottom: 28 }}>
+        <div style={{ fontSize: 13, color: "#5c6670", marginBottom: 28 }}>
           {mode === "signin" && "Sign in to your account"}
           {mode === "signup" && "Create your account"}
           {mode === "forgot" && "Reset your password"}
@@ -132,14 +132,14 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
         {signupComplete ? (
           <div>
             <div style={{ fontSize: 36, marginBottom: 10 }}>&#9203;</div>
-            <div style={{ fontSize: 14, color: "#e5e5e5", fontFamily: FONT, marginBottom: 8 }}>Account awaiting approval</div>
-            <div style={{ fontSize: 12, color: "#888888", fontFamily: FONT, marginBottom: 24, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 14, color: "#1d2733", fontFamily: FONT, marginBottom: 8 }}>Account awaiting approval</div>
+            <div style={{ fontSize: 12, color: "#5c6670", fontFamily: FONT, marginBottom: 24, lineHeight: 1.5 }}>
               Thanks for signing up, <strong>{pendingSignup?.firstName || firstName}</strong>. An admin needs to approve your account before you can sign in. You'll receive an email at <strong>{pendingSignup?.email || email}</strong> once you've been approved, then you can log in with the password you just created.
             </div>
             <button
               type="button"
               onClick={() => { onClearPending?.(); setMode("signin"); setPassword(""); }}
-              style={{ background: "none", border: "1px solid #1e1e1e", color: "#e5e5e5", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT, padding: "10px 20px", borderRadius: 8 }}
+              style={{ background: "none", border: "1px solid #e6e0d6", color: "#1d2733", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT, padding: "10px 20px", borderRadius: 8 }}
             >
               Back to Sign In
             </button>
@@ -148,25 +148,25 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
           <form onSubmit={handleSignUp}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 0 }}>
               <input type="text" placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} autoFocus required style={inputStyle}
-                onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")} onBlur={(e) => (e.currentTarget.style.borderColor = "#1e1e1e")} />
+                onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")} onBlur={(e) => (e.currentTarget.style.borderColor = "#e6e0d6")} />
               <input type="text" placeholder="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} style={inputStyle}
-                onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")} onBlur={(e) => (e.currentTarget.style.borderColor = "#1e1e1e")} />
+                onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")} onBlur={(e) => (e.currentTarget.style.borderColor = "#e6e0d6")} />
             </div>
             <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required style={inputStyle}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")} onBlur={(e) => (e.currentTarget.style.borderColor = "#1e1e1e")} />
+              onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")} onBlur={(e) => (e.currentTarget.style.borderColor = "#e6e0d6")} />
             <input type="password" placeholder="Password (min 6 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} style={inputStyle}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")} onBlur={(e) => (e.currentTarget.style.borderColor = "#1e1e1e")} />
+              onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")} onBlur={(e) => (e.currentTarget.style.borderColor = "#e6e0d6")} />
             {error && <div style={{ color: "#ef4444", fontSize: 12, fontFamily: FONT, marginBottom: 10, textAlign: "left" }}>{error}</div>}
             <button type="submit" disabled={loading || !email.trim() || !password || !firstName.trim()}
               style={{ width: "100%", padding: "12px 20px", borderRadius: 8, border: "none",
-                background: loading || !email.trim() || !password || !firstName.trim() ? "#1e1e1e" : "#22c55e",
+                background: loading || !email.trim() || !password || !firstName.trim() ? "#c9c2b6" : "#2f6b73",
                 color: "#fff", fontSize: 14, fontWeight: 600,
                 cursor: loading || !email.trim() || !password || !firstName.trim() ? "not-allowed" : "pointer",
                 fontFamily: FONT, marginBottom: 14 }}>
               {loading ? "Creating account..." : "Create Account"}
             </button>
             <button type="button" onClick={() => { setMode("signin"); setError(""); }}
-              style={{ background: "none", border: "none", color: "#888888", fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: FONT }}>
+              style={{ background: "none", border: "none", color: "#5c6670", fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: FONT }}>
               Already have an account? Sign in
             </button>
           </form>
@@ -180,8 +180,8 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
               autoFocus
               required
               style={inputStyle}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#1e1e1e")}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")}
+              onBlur={(e) => (e.currentTarget.style.borderColor = "#e6e0d6")}
             />
             <input
               type="password"
@@ -190,8 +190,8 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
               onChange={(e) => setPassword(e.target.value)}
               required
               style={inputStyle}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#1e1e1e")}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")}
+              onBlur={(e) => (e.currentTarget.style.borderColor = "#e6e0d6")}
             />
             {error && (
               <div style={{ color: "#ef4444", fontSize: 12, fontFamily: FONT, marginBottom: 10, textAlign: "left" }}>
@@ -206,7 +206,7 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
                 padding: "12px 20px",
                 borderRadius: 8,
                 border: "none",
-                background: loading || !email.trim() || !password ? "#1e1e1e" : "#22c55e",
+                background: loading || !email.trim() || !password ? "#c9c2b6" : "#2f6b73",
                 color: "#fff",
                 fontSize: 14,
                 fontWeight: 600,
@@ -221,14 +221,14 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
               <button
                 type="button"
                 onClick={() => { setMode("forgot"); setError(""); setResetSent(false); }}
-                style={{ background: "none", border: "none", color: "#888888", fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: FONT }}
+                style={{ background: "none", border: "none", color: "#5c6670", fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: FONT }}
               >
                 Forgot password?
               </button>
               <button
                 type="button"
                 onClick={() => { setMode("signup"); setError(""); setPassword(""); }}
-                style={{ background: "none", border: "none", color: "#22c55e", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}
+                style={{ background: "none", border: "none", color: "#2f6b73", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}
               >
                 Create account
               </button>
@@ -239,10 +239,10 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
             {resetSent ? (
               <div>
                 <div style={{ fontSize: 36, marginBottom: 10 }}>&#128231;</div>
-                <div style={{ fontSize: 14, color: "#e5e5e5", fontFamily: FONT, marginBottom: 8 }}>
+                <div style={{ fontSize: 14, color: "#1d2733", fontFamily: FONT, marginBottom: 8 }}>
                   Check your email
                 </div>
-                <div style={{ fontSize: 12, color: "#888888", fontFamily: FONT, marginBottom: 24 }}>
+                <div style={{ fontSize: 12, color: "#5c6670", fontFamily: FONT, marginBottom: 24 }}>
                   We sent a reset link to <strong>{email}</strong>
                 </div>
                 <button
@@ -250,8 +250,8 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
                   onClick={() => { setMode("signin"); setResetSent(false); setError(""); }}
                   style={{
                     background: "none",
-                    border: "1px solid #1e1e1e",
-                    color: "#e5e5e5",
+                    border: "1px solid #e6e0d6",
+                    color: "#1d2733",
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -273,8 +273,8 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
                   autoFocus
                   required
                   style={inputStyle}
-                  onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")}
-                  onBlur={(e) => (e.currentTarget.style.borderColor = "#1e1e1e")}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = "#e6e0d6")}
                 />
                 {error && (
                   <div style={{ color: "#ef4444", fontSize: 12, fontFamily: FONT, marginBottom: 10, textAlign: "left" }}>
@@ -289,7 +289,7 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
                     padding: "12px 20px",
                     borderRadius: 8,
                     border: "none",
-                    background: loading || !email.trim() ? "#1e1e1e" : "#22c55e",
+                    background: loading || !email.trim() ? "#c9c2b6" : "#2f6b73",
                     color: "#fff",
                     fontSize: 14,
                     fontWeight: 600,
@@ -306,7 +306,7 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
                   style={{
                     background: "none",
                     border: "none",
-                    color: "#888888",
+                    color: "#5c6670",
                     fontSize: 12,
                     fontWeight: 500,
                     cursor: "pointer",
@@ -320,8 +320,8 @@ export default function AuthGate({ pendingSignup, onClearPending, onSignupComple
           </form>
         )}
 
-        <div style={{ fontSize: 11, color: "#555555", marginTop: 24, paddingTop: 20, borderTop: "1px solid #1e1e1e" }}>
-          Internal tool — Arcova team only
+        <div style={{ fontSize: 11, color: "#9b9b95", marginTop: 24, paddingTop: 20, borderTop: "1px solid #e6e0d6" }}>
+          Internal tool — team only
         </div>
       </div>
     </div>

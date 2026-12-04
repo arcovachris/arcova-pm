@@ -45,3 +45,24 @@ export function buildTaskNumMap(tasks) {
   sorted.forEach((t, i) => (m[t.id] = i + 1));
   return m;
 }
+
+// Only allow http(s) links so a pasted "javascript:" URL can never become a clickable link
+export function safeUrl(u) {
+  if (!u) return "";
+  const t = String(u).trim();
+  const withProto = /^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`;
+  try {
+    const url = new URL(withProto);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+// Link to a HubSpot ticket record. Needs VITE_HUBSPOT_PORTAL_ID (your HubSpot account ID).
+export function hubspotUrl(ticketId) {
+  const portal = import.meta.env.VITE_HUBSPOT_PORTAL_ID;
+  const id = String(ticketId || "").trim();
+  if (!portal || !/^\d+$/.test(id)) return "";
+  return `https://app.hubspot.com/contacts/${portal}/record/0-5/${id}`;
+}

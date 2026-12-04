@@ -1,9 +1,13 @@
 import { useState, useEffect } from "react";
-import { supabase } from "./lib/supabase";
+import { supabase, DEMO_MODE } from "./lib/supabase";
+import { DEMO_USER } from "./lib/mockSupabase";
 import AuthGate from "./components/AuthGate";
 import Board from "./components/Board";
 import ResetPassword from "./components/ResetPassword";
 import SharedProjectView from "./components/SharedProjectView";
+
+const DEV_BYPASS_AUTH = import.meta.env.DEV && import.meta.env.VITE_DEV_BYPASS_AUTH === "true";
+const DEV_USER = { id: "dev-user", email: "dev@localhost", user_metadata: { full_name: "Dev User" } };
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -52,6 +56,9 @@ export default function App() {
     setPendingSignup(null);
   };
 
+  // Public demo: no login. Everyone lands in the app as the sample admin, on in-memory data.
+  if (DEMO_MODE) return <Board user={DEMO_USER} onSignOut={() => {}} />;
+
   // Public shared project link — handled BEFORE any auth check so anonymous visitors can view
   const sharedMatch = typeof window !== "undefined" && window.location.pathname.match(/^\/shared\/([^/?#]+)/);
   if (sharedMatch) {
@@ -59,6 +66,13 @@ export default function App() {
   }
 
   if (loading) return null;
+
+  // Local-development shortcut: skips the login screen when no real session exists.
+  // import.meta.env.DEV is false in production builds, so this is stripped from deploys.
+  // Add ?nobypass to the URL to see the real login screen while the flag is on.
+  if (DEV_BYPASS_AUTH && !session && !pendingSignup && !window.location.search.includes("nobypass")) {
+    return <Board user={DEV_USER} onSignOut={() => {}} />;
+  }
 
   // Pending signup screen — shown until admin approves, even if signUp gave us a session
   if (pendingSignup) return <AuthGate pendingSignup={pendingSignup} onClearPending={handleClearPending} />;

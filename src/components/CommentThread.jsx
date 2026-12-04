@@ -27,7 +27,7 @@ function RenderBody({ text, team }) {
     <span>
       {parts.map((part, i) => {
         if (part.startsWith("@") && team.some((t) => part === `@${t}`)) {
-          return <span key={i} style={{ color: "#3b82f6", fontWeight: 600, background: "#eff6ff", padding: "0 3px", borderRadius: 3 }}>{part}</span>;
+          return <span key={i} style={{ color: "#3f7186", fontWeight: 600, background: "#e8f0f2", padding: "0 3px", borderRadius: 3 }}>{part}</span>;
         }
         return <span key={i}>{part}</span>;
       })}
@@ -46,7 +46,7 @@ function timeAgo(date) {
 
 function AvatarInitial({ name, size = 28 }) {
   const initial = (name || "?")[0].toUpperCase();
-  const colors = ["#6366f1", "#3b82f6", "#0ea5e9", "#14b8a6", "#f97316", "#ef4444", "#8b5cf6"];
+  const colors = ["#6366f1", "#3f7186", "#0ea5e9", "#14b8a6", "#f97316", "#ef4444", "#8b5cf6"];
   const color = colors[name.charCodeAt(0) % colors.length];
   return (
     <div style={{
@@ -184,7 +184,7 @@ export default function CommentThread({ taskId, user, projectId, taskAssignee })
                 <button
                   onClick={() => { setReplyTo(cm.id); inputRef.current?.focus(); }}
                   style={{ fontSize: 10, fontWeight: 600, color: c.textMuted, background: "none", border: "none", cursor: "pointer", fontFamily: FONT, padding: "4px 0 0", marginTop: 2 }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = "#3b82f6")}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = "#3f7186")}
                   onMouseLeave={(e) => (e.currentTarget.style.color = c.textMuted)}
                 >
                   Reply
@@ -235,7 +235,7 @@ export default function CommentThread({ taskId, user, projectId, taskAssignee })
                 fontSize: 12, fontFamily: FONT, resize: "none", boxSizing: "border-box",
                 outline: "none",
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#3b82f6")}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "#3f7186")}
               onBlur={(e) => (e.currentTarget.style.borderColor = c.border)}
             />
             {/* @mention picker */}
@@ -252,7 +252,7 @@ export default function CommentThread({ taskId, user, projectId, taskAssignee })
                     style={{
                       padding: "7px 12px", fontSize: 12, fontFamily: FONT, cursor: "pointer",
                       display: "flex", alignItems: "center", gap: 8,
-                      background: i === mentionIdx ? "#eff6ff" : "transparent",
+                      background: i === mentionIdx ? "#e8f0f2" : "transparent",
                       color: c.text,
                     }}
                     onMouseEnter={() => setMentionIdx(i)}

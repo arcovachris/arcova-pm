@@ -4,22 +4,22 @@ import { useColors } from "../lib/theme.jsx";
 import Pill from "./Pill";
 
 const OWNER_COLORS_LIGHT = {
-  "C. Contreras": { bg: "#f5f3ff", text: "#6d28d9" },
-  "B. Williams": { bg: "#fdf2f8", text: "#be185d" },
-  "C. Cooper": { bg: "#ecfeff", text: "#0e7490" },
-  "G. Cooper": { bg: "#faf5ff", text: "#7c3aed" },
-  Unassigned: { bg: "#f1f5f9", text: "#64748b" },
+  "Alex Rivera": { bg: "#f5f3ff", text: "#6d28d9" },
+  "Jordan Lee": { bg: "#fdf2f8", text: "#be185d" },
+  "Sam Patel": { bg: "#ecfeff", text: "#0e7490" },
+  "Taylor Brooks": { bg: "#faf5ff", text: "#7c3aed" },
+  Unassigned: { bg: "#f1ece4", text: "#5c6670" },
 };
 const OWNER_COLORS_DARK = {
-  "C. Contreras": { bg: "#1e1a2e", text: "#a78bfa" },
-  "B. Williams": { bg: "#2a1a24", text: "#f472b6" },
-  "C. Cooper": { bg: "#1a2a2e", text: "#67e8f9" },
-  "G. Cooper": { bg: "#201a2e", text: "#c084fc" },
+  "Alex Rivera": { bg: "#1e1a2e", text: "#a78bfa" },
+  "Jordan Lee": { bg: "#2a1a24", text: "#f472b6" },
+  "Sam Patel": { bg: "#1a2a2e", text: "#67e8f9" },
+  "Taylor Brooks": { bg: "#201a2e", text: "#c084fc" },
   Unassigned: { bg: "#1e1e1e", text: "#777777" },
 };
 
 function getDueCallout(due, status) {
-  if (!due || status === "Done") return null;
+  if (!due || ["Complete", "Canceled"].includes(status)) return null;
   const now = new Date();
   now.setHours(0, 0, 0, 0);
   const d = pD(due);

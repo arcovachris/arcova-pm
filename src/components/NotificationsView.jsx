@@ -34,7 +34,7 @@ function formatDate(date) {
 
 function AvatarInitial({ name, size = 32 }) {
   const initial = (name || "?")[0].toUpperCase();
-  const colors = ["#6366f1", "#3b82f6", "#0ea5e9", "#14b8a6", "#f97316", "#ef4444", "#8b5cf6"];
+  const colors = ["#6366f1", "#3f7186", "#0ea5e9", "#14b8a6", "#f97316", "#ef4444", "#8b5cf6"];
   const color = colors[name.charCodeAt(0) % colors.length];
   return (
     <div style={{
@@ -54,7 +54,7 @@ function RenderBody({ text }) {
     <span>
       {parts.map((part, i) => {
         if (part.startsWith("@") && TEAM.some((t) => part === `@${t}`)) {
-          return <span key={i} style={{ color: "#3b82f6", fontWeight: 600 }}>{part}</span>;
+          return <span key={i} style={{ color: "#3f7186", fontWeight: 600 }}>{part}</span>;
         }
         return <span key={i}>{part}</span>;
       })}
@@ -63,7 +63,7 @@ function RenderBody({ text }) {
 }
 
 function typeIcon(type, size = 14) {
-  if (type === "mention") return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-4 8" /></svg>;
+  if (type === "mention") return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#3f7186" strokeWidth="2"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-4 8" /></svg>;
   if (type === "comment") return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" /></svg>;
   if (type === "assignment") return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2"><polyline points="20 6 9 17 4 12" /></svg>;
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2"><circle cx="12" cy="12" r="10" /></svg>;
@@ -200,6 +200,7 @@ export default function NotificationsView({ allTasks, onTaskClick, projectId, us
                             {n.type === "mention" && "mentioned you in"}
                             {n.type === "comment" && "commented on"}
                             {n.type === "assignment" && "assigned you to"}
+                            {n.type === "stalled" && "is waiting on you:"}
                           </span>
                           {task ? (
                             <span style={{ fontSize: 12, fontWeight: 600, color: c.linkText, background: c.linkBg, borderRadius: 4, padding: "1px 8px", fontFamily: FONT }}>

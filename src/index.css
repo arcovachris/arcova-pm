@@ -5,9 +5,23 @@
 }
 
 body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #f8f5f0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+[data-theme="dark"] body { background: #0a0a0a; }
+
+/* Editorial serif for page and section headings (inline styles set a sans font, so !important) */
+h1, h2 {
+  font-family: 'Newsreader', 'Cormorant Garamond', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em;
+}
+h3 { font-family: 'Newsreader', Georgia, serif !important; font-weight: 500 !important; }
+
+input:focus, select:focus, textarea:focus { outline: none; border-color: #2f6b73 !important; box-shadow: 0 0 0 3px rgba(47,107,115,0.12); }
+[data-theme="dark"] input:focus, [data-theme="dark"] select:focus, [data-theme="dark"] textarea:focus { box-shadow: none; }
 
 /* ── Dark mode overrides ── */
 [data-theme="dark"] {
@@ -25,7 +39,7 @@ body {
 [data-theme="dark"] input:focus,
 [data-theme="dark"] select:focus,
 [data-theme="dark"] textarea:focus {
-  border-color: #3b82f6 !important;
+  border-color: #6b9fff !important;
 }
 
 [data-theme="dark"] option {
@@ -54,6 +68,26 @@ body {
 [data-theme="dark"] [data-col]:hover::-webkit-scrollbar-thumb {
   background: #3a3a3a;
 }
+
+/* Proof viewer: invisible, selectable text over rendered PDF pages (lets reviewers highlight text) */
+.textLayer {
+  position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial;
+  transform-origin: 0 0; z-index: 0; text-size-adjust: none; forced-color-adjust: none;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer span, .textLayer br {
+  color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%;
+}
+.textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0; --scale-x: 1; --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent { display: contents; }
+[data-page] ::selection { background: rgba(245, 197, 24, 0.45); }
 
 /* Gantt scrollbar hiding */
 .gantt-left-scroll::-webkit-scrollbar { width: 0; }

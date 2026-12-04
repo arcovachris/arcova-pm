@@ -4,11 +4,11 @@ const ThemeContext = createContext({ dark: false, toggle: () => {} });
 
 export function ThemeProvider({ children }) {
   const [dark, setDark] = useState(() => {
-    try { return localStorage.getItem("arcova-theme") === "dark"; } catch { return false; }
+    try { return localStorage.getItem("projecthq-theme") === "dark"; } catch { return false; }
   });
 
   useEffect(() => {
-    try { localStorage.setItem("arcova-theme", dark ? "dark" : "light"); } catch {}
+    try { localStorage.setItem("projecthq-theme", dark ? "dark" : "light"); } catch {}
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   }, [dark]);
 
@@ -27,6 +27,13 @@ export const dark = {
   bgCard: "#141414",
   bgCardHover: "#1a1a1a",
   bgSidebar: "#0a0a0a",
+  sidebarBorder: "#1e1e1e",
+  sidebarText: "#e5e5e5",
+  sidebarMuted: "#8a8a8a",
+  sidebarHoverBg: "#141414",
+  sidebarActiveBg: "#1a1a1a",
+  sidebarActiveBorder: "#2a2a2a",
+  wordmark: "#e5e5e5",
   bgHeader: "#0f0f0f",
   bgInput: "#1a1a1a",
   border: "#1e1e1e",
@@ -38,15 +45,16 @@ export const dark = {
   accentRed: "#ef4444",   // off track
   accentAmber: "#f59e0b",  // at risk
   accentPurple: "#a855f7",
-  accentBlue: "#3b82f6",
+  accentBlue: "#3f7186",
   // Muted status badge colors for dark mode
   statusColors: {
-    Backlog: { bg: "#1e1e1e", text: "#777777" },
-    "To Do": { bg: "#17253a", text: "#5b8fd9" },
-    "In Progress": { bg: "#2a2410", text: "#c9a020" },
-    "In Review": { bg: "#2a1a10", text: "#c97a30" },
-    Done: { bg: "#0f2a18", text: "#4caf6a" },
+    "Not Started": { bg: "#1e1e1e", text: "#8a8a8a" },
+    "In Progress": { bg: "#14272b", text: "#5fb3bd" },
+    Blocked: { bg: "#2a1514", text: "#e07a70" },
+    Complete: { bg: "#0f2a18", text: "#4caf6a" },
+    Canceled: { bg: "#1b1a18", text: "#7a766e" },
   },
+
   badgeBg: "#1e1e1e",
   badgeText: "#999999",
   badgeActiveBg: "#1a2332",
@@ -56,31 +64,38 @@ export const dark = {
   linkText: "#6b9fff",
 };
 
-// Light mode palette (current)
+// Light mode palette — warm cream surfaces, white cards, slate-teal accents
 export const light = {
-  bg: "#f6f8fb",
+  bg: "#f8f5f0",
   bgCard: "#ffffff",
-  bgCardHover: "#f8fafc",
-  bgSidebar: "#0f172a",
+  bgCardHover: "#fbf9f6",
+  bgSidebar: "#fbf9f6",
+  sidebarBorder: "#e6e0d6",
+  sidebarText: "#1d2733",
+  sidebarMuted: "#6b7480",
+  sidebarHoverBg: "#f3eee7",
+  sidebarActiveBg: "#ffffff",
+  sidebarActiveBorder: "#e0d9ce",
+  wordmark: "#2c5565",
   bgHeader: "#ffffff",
   bgInput: "#ffffff",
-  border: "#e8ecf1",
-  borderSubtle: "#f1f5f9",
-  text: "#0f172a",
-  textSecondary: "#64748b",
-  textMuted: "#94a3b8",
-  accent: "#22c55e",
-  accentRed: "#ef4444",
-  accentAmber: "#eab308",
-  accentPurple: "#a855f7",
-  accentBlue: "#3b82f6",
+  border: "#e6e0d6",
+  borderSubtle: "#efeae1",
+  text: "#1d2733",
+  textSecondary: "#5c6670",
+  textMuted: "#9b9b95",
+  accent: "#2f6b73",
+  accentRed: "#c8473f",
+  accentAmber: "#c99a2e",
+  accentPurple: "#7c5cbf",
+  accentBlue: "#3f7186",
   statusColors: null, // use STATUS_COLORS from constants in light mode
-  badgeBg: "#f1f5f9",
-  badgeText: "#64748b",
-  badgeActiveBg: "#eff6ff",
-  badgeActiveText: "#3b82f6",
-  linkBg: "#eff6ff",
-  linkText: "#3b82f6",
+  badgeBg: "#f1ece4",
+  badgeText: "#5c6670",
+  badgeActiveBg: "#e8f0f2",
+  badgeActiveText: "#2f6b73",
+  linkBg: "#e8f0f2",
+  linkText: "#2f6b73",
 };
 
 export function useColors() {
@@ -92,6 +107,6 @@ export function useColors() {
 export function useStatusStyle(status, c) {
   if (c.statusColors && c.statusColors[status]) return c.statusColors[status];
   // Fall back to constants
-  const fallback = { Backlog: { bg: "#f1f5f9", text: "#64748b" }, "To Do": { bg: "#eff6ff", text: "#3b82f6" }, "In Progress": { bg: "#fefce8", text: "#ca8a04" }, "In Review": { bg: "#fff7ed", text: "#ea580c" }, Done: { bg: "#f0fdf4", text: "#16a34a" } };
-  return fallback[status] || fallback.Backlog;
+  const fallback = { "Not Started": { bg: "#f1ece4", text: "#5c6670" }, "In Progress": { bg: "#e8f0f2", text: "#2f6b73" }, Blocked: { bg: "#fdf0ee", text: "#b4382f" }, Complete: { bg: "#eef6ef", text: "#2f7a46" }, Canceled: { bg: "#f3f0ec", text: "#8a857d" } };
+  return fallback[status] || fallback["Not Started"];
 }

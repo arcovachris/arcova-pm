@@ -28,4 +28,7 @@ dist-ssr
 
 # Client material kept local only
 test-transcript.txt
-arcova-pm-board.jsx
+legacy-prototype.jsx
+
+# Third-party brand assets stay local, not in the public repo
+public/brand/

@@ -22,7 +22,7 @@ function RenderBody({ text }) {
   const parts = text.split(/(@[\w. ]+)/g);
   return <span>{parts.map((part, i) => {
     if (part.startsWith("@") && TEAM.some((t) => part === `@${t}`))
-      return <span key={i} style={{ color: "#3b82f6", fontWeight: 600, background: "#eff6ff", padding: "0 3px", borderRadius: 3 }}>{part}</span>;
+      return <span key={i} style={{ color: "#3f7186", fontWeight: 600, background: "#e8f0f2", padding: "0 3px", borderRadius: 3 }}>{part}</span>;
     return <span key={i}>{part}</span>;
   })}</span>;
 }
@@ -36,7 +36,7 @@ function timeAgo(date) {
 }
 
 function getDueCallout(due, status) {
-  if (!due || status === "Done") return null;
+  if (!due || ["Complete", "Canceled"].includes(status)) return null;
   const now = new Date(); now.setHours(0, 0, 0, 0);
   const d = pD(due); d.setHours(0, 0, 0, 0);
   const diff = Math.round((d - now) / 86400000);
@@ -118,23 +118,23 @@ export default function MyStuffView({ user, tasks, personalTasks = [], onTaskCli
   const stats = useMemo(() => ({
     total: myTasks.length,
     inProgress: myTasks.filter((t) => t.status === "In Progress").length,
-    done: myTasks.filter((t) => t.status === "Done").length,
-    overdue: myTasks.filter((t) => t.due && pD(t.due) < new Date() && t.status !== "Done").length,
+    done: myTasks.filter((t) => t.status === "Complete").length,
+    overdue: myTasks.filter((t) => t.due && pD(t.due) < new Date() && !["Complete", "Canceled"].includes(t.status)).length,
     blocked: myTasks.filter((t) => {
       const ids = parseDeps(t.deps);
-      return ids.some((id) => { const b = tasks.find((x) => x.id === id); return b && b.status !== "Done"; });
+      return ids.some((id) => { const b = tasks.find((x) => x.id === id); return b && !["Complete", "Canceled"].includes(b.status); });
     }).length,
   }), [myTasks, tasks]);
 
   // HitList-style breakdowns for my tasks
-  const myOverdue = useMemo(() => myTasks.filter((t) => t.due && pD(t.due) < new Date() && t.status !== "Done"), [myTasks]);
-  const myBlocked = useMemo(() => myTasks.filter((t) => { const ids = parseDeps(t.deps); return ids.some((id) => { const b = tasks.find((x) => x.id === id); return b && b.status !== "Done"; }); }), [myTasks, tasks]);
+  const myOverdue = useMemo(() => myTasks.filter((t) => t.due && pD(t.due) < new Date() && !["Complete", "Canceled"].includes(t.status)), [myTasks]);
+  const myBlocked = useMemo(() => myTasks.filter((t) => { const ids = parseDeps(t.deps); return ids.some((id) => { const b = tasks.find((x) => x.id === id); return b && !["Complete", "Canceled"].includes(b.status); }); }), [myTasks, tasks]);
   const myDueThisWeek = useMemo(() => {
     const now = new Date(); const end = new Date(); end.setDate(end.getDate() + (7 - end.getDay()));
-    return myTasks.filter((t) => t.due && t.status !== "Done" && (() => { const d = pD(t.due); return d >= now && d <= end; })()).sort((a, b) => new Date(a.due) - new Date(b.due));
+    return myTasks.filter((t) => t.due && !["Complete", "Canceled"].includes(t.status) && (() => { const d = pD(t.due); return d >= now && d <= end; })()).sort((a, b) => new Date(a.due) - new Date(b.due));
   }, [myTasks]);
   const myInProgress = useMemo(() => myTasks.filter((t) => t.status === "In Progress"), [myTasks]);
-  const myMilestones = useMemo(() => myTasks.filter((t) => t.due && t.status !== "Done" && t.priority !== "Low" && pD(t.due) >= new Date()).sort((a, b) => new Date(a.due) - new Date(b.due)).slice(0, 10), [myTasks]);
+  const myMilestones = useMemo(() => myTasks.filter((t) => t.due && !["Complete", "Canceled"].includes(t.status) && t.priority !== "Low" && pD(t.due) >= new Date()).sort((a, b) => new Date(a.due) - new Date(b.due)).slice(0, 10), [myTasks]);
   const blockedTasks = myBlocked;
 
   // Calendar task map: dateKey -> tasks due/spanning that date (includes personal)
@@ -157,14 +157,14 @@ export default function MyStuffView({ user, tasks, personalTasks = [], onTaskCli
   const chatEndRef = useRef(null);
 
   const buildTaskContext = () => {
-    const overdue = myTasks.filter((t) => t.due && pD(t.due) < new Date() && t.status !== "Done");
+    const overdue = myTasks.filter((t) => t.due && pD(t.due) < new Date() && !["Complete", "Canceled"].includes(t.status));
     const inProg = myTasks.filter((t) => t.status === "In Progress");
-    const upcoming = myTasks.filter((t) => t.due && t.status !== "Done").sort((a, b) => new Date(a.due) - new Date(b.due)).slice(0, 10);
-    const blocked = myTasks.filter((t) => { const ids = parseDeps(t.deps); return ids.some((id) => { const b = tasks.find((x) => x.id === id); return b && b.status !== "Done"; }); });
-    return `You are an AI assistant for ${myName} on the Arcova PM tool (Cooper CPA OS Build project).
+    const upcoming = myTasks.filter((t) => t.due && !["Complete", "Canceled"].includes(t.status)).sort((a, b) => new Date(a.due) - new Date(b.due)).slice(0, 10);
+    const blocked = myTasks.filter((t) => { const ids = parseDeps(t.deps); return ids.some((id) => { const b = tasks.find((x) => x.id === id); return b && !["Complete", "Canceled"].includes(b.status); }); });
+    return `You are an AI assistant for ${myName} on the PROJECT HQ tool.
 Today is ${new Date().toISOString().slice(0, 10)}.
 
-${myName}'s tasks (${myTasks.length} total, ${myTasks.filter((t) => t.status === "Done").length} done):
+${myName}'s tasks (${myTasks.length} total, ${myTasks.filter((t) => t.status === "Complete").length} done):
 ${myTasks.map((t) => `- "${t.title}" | Status: ${t.status} | Priority: ${t.priority} | Due: ${t.due || "none"} | Phase: ${t.phase}`).join("\n")}
 
 Overdue (${overdue.length}): ${overdue.map((t) => t.title).join(", ") || "none"}
@@ -381,7 +381,7 @@ Be concise, direct, and actionable. Reference specific task names and dates.`;
               <div style={{ ...tdS, color: c.text, fontWeight: 500 }}>{t.title}</div>
               <div style={{ ...tdS, color: c.textMuted }}>{t.owner}</div>
               <div style={tdS}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick(dep); }} style={{ fontSize: 11, color: "#3b82f6", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
+                <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
               ))}</div>
             </div>
           );
@@ -407,9 +407,9 @@ Be concise, direct, and actionable. Reference specific task names and dates.`;
             {/* Row 2: Due This Week + In Progress + Upcoming Milestones */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 16 }}>
               <div style={card}>
-                <div style={{ ...sectionTitle, color: "#3b82f6" }}>Due This Week ({myDueThisWeek.length})</div>
+                <div style={{ ...sectionTitle, color: "#3f7186" }}>Due This Week ({myDueThisWeek.length})</div>
                 {myDueThisWeek.length === 0 ? <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div> : (
-                  <div style={tbl}>{hdr(cols)}{myDueThisWeek.map((t, i) => row(t, i, myDueThisWeek, "#3b82f6"))}</div>
+                  <div style={tbl}>{hdr(cols)}{myDueThisWeek.map((t, i) => row(t, i, myDueThisWeek, "#3f7186"))}</div>
                 )}
               </div>
               <div style={card}>
@@ -477,7 +477,7 @@ Be concise, direct, and actionable. Reference specific task names and dates.`;
                         style={{ width: "100%", padding: "8px 10px", border: `1px solid ${c.border}`, borderRadius: 6, fontSize: 12, fontFamily: FONT, boxSizing: "border-box" }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && pTitle.trim()) {
-                            onAddPersonalTask({ id: `p-${Date.now().toString(36)}`, title: pTitle.trim(), owner: myName, status: "To Do", priority: "Normal", phase: "Unphased", start: new Date().toISOString().slice(0, 10), due: pDue || "", notes: "", created: new Date().toISOString().slice(0, 10), deps: "" });
+                            onAddPersonalTask({ id: `p-${Date.now().toString(36)}`, title: pTitle.trim(), owner: myName, status: "Not Started", priority: "Normal", phase: "Unphased", start: new Date().toISOString().slice(0, 10), due: pDue || "", notes: "", created: new Date().toISOString().slice(0, 10), deps: "" });
                             setPTitle(""); setPDue(""); setShowPersonalForm(false);
                           }
                         }} />
@@ -486,7 +486,7 @@ Be concise, direct, and actionable. Reference specific task names and dates.`;
                       style={{ padding: "8px 8px", border: `1px solid ${c.border}`, borderRadius: 6, fontSize: 12, fontFamily: FONT }} />
                     <button onClick={() => {
                       if (!pTitle.trim()) return;
-                      onAddPersonalTask({ id: `p-${Date.now().toString(36)}`, title: pTitle.trim(), owner: myName, status: "To Do", priority: "Normal", phase: "Unphased", start: new Date().toISOString().slice(0, 10), due: pDue || "", notes: "", created: new Date().toISOString().slice(0, 10), deps: "" });
+                      onAddPersonalTask({ id: `p-${Date.now().toString(36)}`, title: pTitle.trim(), owner: myName, status: "Not Started", priority: "Normal", phase: "Unphased", start: new Date().toISOString().slice(0, 10), due: pDue || "", notes: "", created: new Date().toISOString().slice(0, 10), deps: "" });
                       setPTitle(""); setPDue(""); setShowPersonalForm(false);
                     }}
                       style={{ padding: "8px 14px", borderRadius: 6, border: "none", background: pTitle.trim() ? c.accent : c.border, color: "#fff", fontSize: 12, fontWeight: 600, cursor: pTitle.trim() ? "pointer" : "not-allowed", fontFamily: FONT, whiteSpace: "nowrap" }}>

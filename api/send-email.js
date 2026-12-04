@@ -22,11 +22,14 @@ export default async function handler(req, res) {
 
   // Sender must be a verified sender in Brevo. Override via EMAIL_FROM env var
   // (format: "Name <email@domain.com>" or just "email@domain.com").
-  const fromRaw = process.env.EMAIL_FROM || "Arcova PM <chris@arcovaadvisors.com>";
+  const fromRaw = process.env.EMAIL_FROM;
+  if (!fromRaw) {
+    return res.status(500).json({ error: "EMAIL_FROM not configured" });
+  }
   const fromMatch = fromRaw.match(/^\s*(?:(.+?)\s*<)?([^<>\s]+@[^<>\s]+)>?\s*$/);
   const sender = fromMatch
-    ? { name: fromMatch[1] || "Arcova PM", email: fromMatch[2] }
-    : { name: "Arcova PM", email: fromRaw };
+    ? { name: fromMatch[1] || "PROJECT HQ", email: fromMatch[2] }
+    : { name: "PROJECT HQ", email: fromRaw };
 
   const toList = (Array.isArray(to) ? to : [to]).map((addr) =>
     typeof addr === "string" ? { email: addr } : addr

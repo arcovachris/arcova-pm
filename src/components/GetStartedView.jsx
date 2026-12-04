@@ -74,7 +74,7 @@ export default function GetStartedView({ user, onNavigate }) {
     {
       id: "mystuff",
       icon: ICONS.mystuff,
-      accent: "#3b82f6",
+      accent: "#3f7186",
       title: "My Stuff",
       description: "Your personal dashboard — everything assigned to you in one view.",
       bullets: [
@@ -91,23 +91,10 @@ export default function GetStartedView({ user, onNavigate }) {
       title: "Board",
       description: "Kanban view of all project tasks, grouped by status.",
       bullets: [
-        "Drag tasks between columns (Backlog, To Do, In Progress, In Review, Done)",
+        "Drag tasks between columns (Not Started, In Progress, Blocked, Complete, Canceled)",
         "Click any card to open the full task editor",
         "Filter by owner, priority, or phase",
         "Add tasks directly into any column",
-      ],
-    },
-    {
-      id: "list",
-      icon: ICONS.timeline,
-      accent: "#f59e0b",
-      title: "Timeline",
-      description: "Full task list plus a Gantt-style view of the project schedule.",
-      bullets: [
-        "Reorder tasks, edit inline, or collapse by phase",
-        "Drag Gantt bars to change start/due dates or resize duration",
-        "Draw arrows between bars to create dependencies",
-        "Export to PDF for status reports",
       ],
     },
     {
@@ -124,19 +111,6 @@ export default function GetStartedView({ user, onNavigate }) {
       ],
     },
     {
-      id: "transcript",
-      icon: ICONS.meeting,
-      accent: "#a855f7",
-      title: "Meeting Notes",
-      description: "Record a meeting or paste a transcript — AI pulls out the action items.",
-      bullets: [
-        "Record in-person meetings directly in the browser (or paste a transcript)",
-        "AI extracts tasks, decisions, risks, and opportunities automatically",
-        "Review and edit each extracted task before adding to the project",
-        "Transcripts are stored per-project",
-      ],
-    },
-    {
       id: "updates",
       icon: ICONS.notifications,
       accent: "#06b6d4",
@@ -147,6 +121,19 @@ export default function GetStartedView({ user, onNavigate }) {
         "Alerts when a task is assigned to you",
         "Updates when someone comments on your tasks",
         "Unread count shows on the sidebar icon",
+      ],
+    },
+    {
+      id: "workflows",
+      icon: ICONS.board,
+      accent: "#7c5cbf",
+      title: "Workflows",
+      description: "A shared bank of templated workflows for recurring advisor requests.",
+      bullets: [
+        "Build a workflow once, with ordered steps, and share it with every associate",
+        "Run a workflow to create a project with all its tasks, dependencies and due dates",
+        "Tie each run to the HubSpot ticket it supports",
+        "Start from the Advisor Onboarding workflow",
       ],
     },
     {
@@ -178,7 +165,7 @@ export default function GetStartedView({ user, onNavigate }) {
       {/* Hero */}
       <div
         style={{
-          background: `linear-gradient(135deg, ${c.accentBlue || "#3b82f6"}, #8b5cf6)`,
+          background: `linear-gradient(135deg, #2c5565, #3f7186)`,
           borderRadius: 16,
           padding: "32px 36px",
           color: "#fff",
@@ -190,10 +177,10 @@ export default function GetStartedView({ user, onNavigate }) {
           Welcome{user?.email ? `, ${capitalized}` : ""}
         </div>
         <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700, fontFamily: FONT, marginBottom: 10, lineHeight: 1.2 }}>
-          Get started with Arcova PM
+          Get started with PROJECT HQ
         </h1>
         <div style={{ fontSize: 14, opacity: 0.92, fontFamily: FONT, lineHeight: 1.6, maxWidth: 640 }}>
-          Arcova PM is our internal project management tool. Below are the core features and what you can do in each. Click any card to jump straight to that view.
+          PROJECT HQ is our internal project management tool. Below are the core features and what you can do in each. Click any card to jump straight to that view.
         </div>
       </div>
 
@@ -243,15 +230,11 @@ export default function GetStartedView({ user, onNavigate }) {
           </div>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 6 }}>Move work forward</div>
-            <div style={{ fontSize: 12, color: c.textSecondary, fontFamily: FONT, lineHeight: 1.6 }}>Drag tasks between statuses on the Board, drag Gantt bars to reschedule, and link dependencies on the Timeline.</div>
+            <div style={{ fontSize: 12, color: c.textSecondary, fontFamily: FONT, lineHeight: 1.6 }}>Drag tasks between statuses on the Board, update due dates, and link dependencies in the task editor.</div>
           </div>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 6 }}>Comment & @mention</div>
             <div style={{ fontSize: 12, color: c.textSecondary, fontFamily: FONT, lineHeight: 1.6 }}>Discussions happen on each task. Type @ to mention someone — they get a notification.</div>
-          </div>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 6 }}>Process meeting transcripts</div>
-            <div style={{ fontSize: 12, color: c.textSecondary, fontFamily: FONT, lineHeight: 1.6 }}>Record or upload a meeting — AI extracts tasks, decisions, and risks for you to approve.</div>
           </div>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 6 }}>Plan personal work</div>
@@ -300,7 +283,7 @@ export default function GetStartedView({ user, onNavigate }) {
             padding: "12px 24px",
             borderRadius: 10,
             border: "none",
-            background: c.accentBlue || "#3b82f6",
+            background: c.accentBlue || "#3f7186",
             color: "#fff",
             fontSize: 14,
             fontWeight: 600,
@@ -345,7 +328,7 @@ export default function GetStartedView({ user, onNavigate }) {
       </div>
 
       <div style={{ fontSize: 11, color: c.textMuted, fontFamily: FONT, textAlign: "center", marginTop: 32, paddingTop: 20, borderTop: `1px solid ${c.borderSubtle || c.border}` }}>
-        Questions or feedback? Reach out to Chris directly — this tool is built for the Arcova team.
+        Questions or feedback? Reach out to Chris directly — this tool is built for the team.
       </div>
     </div>
   );

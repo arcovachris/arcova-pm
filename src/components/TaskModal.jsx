@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { STATUSES, PRIORITIES, DEFAULT_PHASES, FONT } from "../utils/constants";
-import { parseDeps, calcDur, addDays } from "../utils/helpers";
+import { parseDeps, calcDur, addDays, safeUrl, hubspotUrl } from "../utils/helpers";
 import { useColors } from "../lib/theme.jsx";
 import { useProjectTeam, addProjectMember } from "../lib/projectTeam";
 import CommentThread from "./CommentThread";
@@ -15,6 +15,8 @@ export default function TaskModal({ task, onSave, onDelete, onClose, allTasks, o
   const [addingMember, setAddingMember] = useState(false);
   const isNew = !task?.title;
   const set = (k, v) => setForm((p) => ({ ...p, [k]: v }));
+  const links = Array.isArray(form.links) ? form.links : [];
+  const setLink = (i, patch) => set("links", links.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const [showDepPicker, setShowDepPicker] = useState(false);
   const depIds = parseDeps(form.deps);
   const depTasks = depIds.map((id) => allTasks.find((t) => t.id === id)).filter(Boolean);
@@ -163,21 +165,45 @@ export default function TaskModal({ task, onSave, onDelete, onClose, allTasks, o
             </div>
           </div>
           <div>
-            <L>Notes</L>
+            <L>Description</L>
             <textarea
               value={form.notes}
               onChange={(e) => set("notes", e.target.value)}
               rows={3}
-              placeholder="Details, blockers, context..."
+              placeholder="What needs to happen, context, blockers..."
               style={{ width: "100%", padding: "10px 12px", border: `1px solid ${c.border}`, borderRadius: 8, fontSize: 13, fontFamily: FONT, resize: "vertical", marginTop: 4, boxSizing: "border-box", background: c.bgInput, color: c.text }}
             />
+          </div>
+          {/* Deliverable links */}
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <L>Deliverable links ({links.length})</L>
+              <button type="button" onClick={() => set("links", [...links, { label: "", url: "" }])} style={{ fontSize: 11, fontWeight: 600, color: c.accent, background: "none", border: "none", cursor: "pointer", fontFamily: FONT }}>+ Add link</button>
+            </div>
+            {links.length === 0 && <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT, marginTop: 6 }}>No links yet. Add the doc, folder, or asset this task produces.</div>}
+            {links.map((l, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 2fr auto auto", gap: 6, marginTop: 6, alignItems: "center" }}>
+                <input placeholder="Label" value={l.label || ""} onChange={(e) => setLink(i, { label: e.target.value })} style={{ padding: "7px 10px", border: `1px solid ${c.border}`, borderRadius: 6, fontSize: 12, fontFamily: FONT, background: c.bgInput, color: c.text, minWidth: 0 }} />
+                <input placeholder="https://..." value={l.url || ""} onChange={(e) => setLink(i, { url: e.target.value })} style={{ padding: "7px 10px", border: `1px solid ${c.border}`, borderRadius: 6, fontSize: 12, fontFamily: FONT, background: c.bgInput, color: c.text, minWidth: 0 }} />
+                {safeUrl(l.url) ? <a href={safeUrl(l.url)} target="_blank" rel="noopener noreferrer" title="Open" style={{ fontSize: 12, fontWeight: 600, color: c.accent, textDecoration: "none", fontFamily: FONT }}>Open &#8599;</a> : <span />}
+                <button type="button" onClick={() => set("links", links.filter((_, j) => j !== i))} style={{ background: "none", border: "none", color: c.textMuted, cursor: "pointer", fontSize: 14 }}>&#10005;</button>
+              </div>
+            ))}
+          </div>
+          {/* HubSpot ticket */}
+          <div>
+            <L>HubSpot ticket ID</L>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ flex: 1 }}><Inp type="text" value={form.hubspot_ticket_id} onChange={(v) => set("hubspot_ticket_id", v.trim())} placeholder="e.g. 1234567890" /></div>
+              {hubspotUrl(form.hubspot_ticket_id) && <a href={hubspotUrl(form.hubspot_ticket_id)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, fontWeight: 600, color: c.accent, textDecoration: "none", fontFamily: FONT, marginTop: 4, whiteSpace: "nowrap" }}>Open ticket &#8599;</a>}
+            </div>
           </div>
           {/* Predecessors */}
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <L>Predecessors ({depIds.length})</L>
               <button onClick={() => setShowDepPicker(!showDepPicker)} style={{ fontSize: 11, fontWeight: 600, color: "#6366f1", background: "none", border: "none", cursor: "pointer", fontFamily: FONT }}>
-                {showDepPicker ? "Done" : "+ Add"}
+                {showDepPicker ? "Complete" : "+ Add"}
               </button>
             </div>
             {depTasks.length > 0 && (
@@ -185,7 +211,7 @@ export default function TaskModal({ task, onSave, onDelete, onClose, allTasks, o
                 {depTasks.map((dt) => (
                   <div key={dt.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", borderRadius: 8, background: c.bgCardHover, border: `1px solid ${c.border}`, fontSize: 12, fontFamily: FONT }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, overflow: "hidden" }}>
-                      <span style={{ color: dt.status === "Done" ? "#22c55e" : "#a855f7", fontSize: 14 }}>{dt.status === "Done" ? "\u2713" : "\u23F3"}</span>
+                      <span style={{ color: dt.status === "Complete" ? "#22c55e" : "#a855f7", fontSize: 14 }}>{dt.status === "Complete" ? "\u2713" : "\u23F3"}</span>
                       <span
                         onClick={(e) => { e.stopPropagation(); if (onOpenTask) onOpenTask(dt); }}
                         style={{ color: c.text, fontWeight: 500, cursor: "pointer", textDecoration: "underline", textDecorationColor: c.border, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
