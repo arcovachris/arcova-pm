@@ -1,6 +1,6 @@
 // Fictional sample data for the public demo. Every name, project and ticket here is made up.
 // Dates are relative to "today" so the demo always has overdue, due-soon and stalled work.
-import { ADVISOR_ONBOARDING, ADVISOR_PERSONALIZED } from "./workflowInstance";
+import { ADVISOR_ONBOARDING, ADVISOR_PERSONALIZED, BLOG_POST } from "./workflowInstance";
 
 const DAY = 864e5;
 const iso = (offsetDays) => new Date(Date.now() + offsetDays * DAY).toISOString();
@@ -35,7 +35,7 @@ export function buildSeed() {
     { id: "proj-onb-2", name: "Onboard: Linden Wealth", description: "Second onboarding run, kicked off from a new HubSpot ticket.", purpose: "Onboard Linden Wealth using the standard process.", deliverable: "Complete onboarding package, finished with the onboarding call", status: "active", created_at: iso(-3), is_public: false, share_token: null, phases: phasesOnboard, hubspot_ticket_id: "48233615", workflow_id: "wf-advisor-onboarding" },
     { id: "proj-q1", name: "Q1 Partner Webinar Series", description: "Plan and run three partner-facing webinars: topics, speakers, promotion, and follow-up.", purpose: "Keep partners engaged and generate referrals through a regular educational series.", deliverable: "Three delivered webinars with recordings and a follow-up sequence", status: "active", created_at: iso(-30), is_public: false, share_token: null, phases: phasesGeneral, hubspot_ticket_id: null, workflow_id: null },
     { id: "proj-pers-1", name: "Personalized Materials: Harper & Co Advisors", description: "A personalized brochure for the Harper & Co advisory team, built from the standard template with their photo, bio and approved stats. Started from the Advisor Personalized Materials workflow.", purpose: "Harper & Co asked for materials with their own name and story ahead of their client launch. A compliant, on-brand piece helps them win trust quickly.", deliverable: "Personalized Harper & Co brochure (PDF), approved by design and compliance and sent to the advisor", status: "active", created_at: iso(-8), is_public: false, share_token: null, phases: ["Gather all personalized elements", "Send to designer for updates", "Review updates made", "Send updated piece to advisor", "Unphased"], hubspot_ticket_id: "48241102", workflow_id: "wf-advisor-personalized" },
-    { id: "proj-blog", name: "Blog: How to Create a Blog", description: "A short how-to post for our partner blog that walks through creating a blog from idea to publication. Tasks are tracked here by hand rather than from a workflow.", purpose: "Show partners how simple it is to publish, and give the team a worked example of the content process from topic to publication.", deliverable: "Published blog post: How to Create a Blog", status: "active", created_at: iso(-12), is_public: false, share_token: null, phases: ["Plan", "Create", "Review", "Publish", "Unphased"], hubspot_ticket_id: "48252390", workflow_id: null },
+    { id: "proj-blog", name: "Blog: How to Create a Blog", description: "A short how-to post for our partner blog that walks through creating a blog from idea to publication. Started from the Blog Post workflow.", purpose: "Show partners how simple it is to publish, and give the team a worked example of the content process from topic to publication.", deliverable: "Published blog post: How to Create a Blog", status: "active", created_at: iso(-12), is_public: false, share_token: null, phases: ["Plan", "Create", "Review", "Publish", "Unphased"], hubspot_ticket_id: "48252390", workflow_id: "wf-blog-post" },
   ];
 
   let n = 0;
@@ -89,7 +89,7 @@ export function buildSeed() {
     T("proj-pers-1", "Review updates made", "Review updates made", "Demo Admin", "In Progress", -3, 1, { id: "t-pers-3", deps: "t-pers-2", ticket: "48241102", updatedOff: -1, priority: "High", notes: "Check the designer's version against the request, then route it as a proof for design and compliance approval.", links: [{ label: "Designer's v1 file", url: "https://drive.google.com/" }] }),
     T("proj-pers-1", "Send updated piece to advisor", "Send updated piece to advisor", "Alex Rivera", "Not Started", 1, 2, { id: "t-pers-4", deps: "t-pers-3", ticket: "48241102", notes: "Send the approved final piece to the advisor and confirm receipt." }),
 
-    // Blog: tasks added by hand (no workflow), Review has a proof attached
+    // Blog: a Blog Post workflow run, Review has a proof attached
     T("proj-blog", "Plan", "Define blog topic", "Taylor Brooks", "Complete", -12, -10, { id: "t-blog-1", ticket: "48252390", updatedOff: -10, notes: "Pick the question the post answers and the single takeaway for the reader." }),
     T("proj-blog", "Create", "Draft blog post", "Taylor Brooks", "Complete", -10, -6, { id: "t-blog-2", deps: "t-blog-1", ticket: "48252390", updatedOff: -6, notes: "First full draft of the post.", links: [{ label: "Draft in Google Docs", url: "https://docs.google.com/" }] }),
     T("proj-blog", "Create", "Gather blog images", "Jordan Lee", "Complete", -8, -3, { id: "t-blog-3", deps: "t-blog-1", ticket: "48252390", updatedOff: -3, notes: "Cover image plus one visual per section." }),
@@ -122,6 +122,7 @@ export function buildSeed() {
   const workflow_templates = [
     { id: "wf-advisor-onboarding", ...ADVISOR_ONBOARDING, created_at: iso(-45) },
     { id: "wf-advisor-personalized", ...ADVISOR_PERSONALIZED, created_at: iso(-10) },
+    { id: "wf-blog-post", ...BLOG_POST, created_at: iso(-14) },
     {
       id: "wf-partner-webinar",
       name: "Partner Webinar",

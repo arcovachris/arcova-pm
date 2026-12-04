@@ -550,102 +550,81 @@ function ProjectSharingSection({ project, onUpdate, c }) {
   );
 }
 
-export default function ProjectsView({ projects, activeProjectId, onProjectChange, onProjectsUpdate, userRole }) {
+// Light list of the live projects this person can see. Click one to open it as a tab.
+export default function ProjectsView({ projects, tasks = [], onOpenProject, onProjectsUpdate, userRole }) {
   const c = useColors();
   const [showCreate, setShowCreate] = useState(false);
-  const [deleting, setDeleting] = useState(null);
   const canCreate = userRole === "admin" || userRole === "super_user";
 
   const handleCreate = (project) => {
     onProjectsUpdate([...projects, project]);
-    onProjectChange(project.id);
+    onOpenProject(project.id);
   };
 
-  const handleDelete = async (projectId) => {
-    if (!confirm("Delete this project and all its tasks, comments, and meeting logs? This cannot be undone.")) return;
-    setDeleting(projectId);
-    // Delete in order: comments → meeting_logs → tasks → project
-    await supabase.from("comments").delete().eq("project_id", projectId);
-    await supabase.from("meeting_logs").delete().eq("project_id", projectId);
-    await supabase.from("tasks").delete().eq("project_id", projectId);
-    await supabase.from("projects").delete().eq("id", projectId);
-    const updated = projects.filter((p) => p.id !== projectId);
-    onProjectsUpdate(updated);
-    if (activeProjectId === projectId && updated.length > 0) onProjectChange(updated[0].id);
-    setDeleting(null);
-  };
+  const now = new Date();
+  const rows = projects.map((p) => {
+    const pt = tasks.filter((t) => t.project_id === p.id && !t.is_personal);
+    const active = pt.filter((t) => t.status !== "Canceled");
+    const done = active.filter((t) => t.status === "Complete").length;
+    const open = active.filter((t) => t.status !== "Complete");
+    const next = open.filter((t) => t.due).sort((a, b) => (a.due < b.due ? -1 : 1))[0];
+    const overdue = open.filter((t) => t.due && new Date(t.due + "T23:59:59") < now).length;
+    return { p, total: active.length, done, next, overdue };
+  });
 
-  const card = { background: c.bgCard, borderRadius: 10, border: `1px solid ${c.border}` };
+  const th = { textAlign: "left", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: c.textMuted, padding: "10px 16px", borderBottom: `1px solid ${c.border}`, fontFamily: FONT };
+  const td = { padding: "14px 16px", borderBottom: `1px solid ${c.borderSubtle}`, fontFamily: FONT, verticalAlign: "top" };
 
   return (
-    <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+    <div style={{ maxWidth: 1100 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 18 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: c.text, fontFamily: FONT }}>Projects</h2>
-          <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT, marginTop: 2 }}>{projects.length} active project{projects.length !== 1 ? "s" : ""}</div>
+          <h1 style={{ margin: 0, fontSize: 32, color: c.text }}>Projects</h1>
+          <div style={{ fontSize: 13.5, color: c.textSecondary, fontFamily: FONT, marginTop: 4 }}>{projects.length} live project{projects.length !== 1 ? "s" : ""}. Open one to see its overview, tasks and documents.</div>
         </div>
         {canCreate && (
-          <button onClick={() => setShowCreate(true)}
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 8, border: "none", background: c.accent, color: "#fff", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-            New Project
-          </button>
+          <button onClick={() => setShowCreate(true)} style={{ padding: "9px 18px", borderRadius: 8, border: "none", background: c.accent, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>+ New project</button>
         )}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {projects.map((p) => {
-          const isActive = p.id === activeProjectId;
-          return (
-            <div key={p.id} style={{ ...card, padding: 0, overflow: "hidden" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 15, fontWeight: 700, color: c.text, fontFamily: FONT }}>{p.name}</span>
-                    {isActive && <span style={{ fontSize: 9, fontWeight: 600, color: "#22c55e", background: "#f0fdf4", padding: "2px 8px", borderRadius: 10, fontFamily: FONT }}>Active</span>}
-                  </div>
-                  {p.description && <div style={{ fontSize: 12, color: c.textSecondary, fontFamily: FONT, marginTop: 4 }}>{p.description}</div>}
-                  <div style={{ fontSize: 10, color: c.textMuted, fontFamily: FONT, marginTop: 4 }}>
-                    Created {new Date(p.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                  </div>
-                </div>
-                <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                  {!isActive && (
-                    <button onClick={() => onProjectChange(p.id)}
-                      style={{ padding: "7px 14px", borderRadius: 6, border: `1px solid ${c.border}`, background: c.bgCard, color: c.textSecondary, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}
-                      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#3f7186"; e.currentTarget.style.color = "#3f7186"; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.borderColor = c.border; e.currentTarget.style.color = c.textSecondary; }}>
-                      Switch
-                    </button>
-                  )}
-                  <button onClick={() => handleDelete(p.id)} disabled={deleting === p.id}
-                    style={{ padding: "7px 10px", borderRadius: 6, border: `1px solid ${c.border}`, background: c.bgCard, color: c.textMuted, fontSize: 11, cursor: deleting === p.id ? "wait" : "pointer" }}
-                    onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#ef4444"; e.currentTarget.style.color = "#ef4444"; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.borderColor = c.border; e.currentTarget.style.color = c.textMuted; }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" /></svg>
-                  </button>
-                </div>
-              </div>
-              {userRole === "admin" && <ProjectAccessSection projectId={p.id} c={c} />}
-              {canCreate && <ProjectSharingSection project={p} onUpdate={(updated) => onProjectsUpdate(projects.map((x) => x.id === updated.id ? updated : x))} c={c} />}
-              {canCreate && <ProjectPhasesSection project={p} onUpdate={(updated) => onProjectsUpdate(projects.map((x) => x.id === updated.id ? updated : x))} c={c} />}
-              <ProjectMembersSection projectId={p.id} c={c} />
-            </div>
-          );
-        })}
-      </div>
+      {projects.length > 0 && (
+        <div style={{ background: c.bgCard, border: `1px solid ${c.border}`, borderRadius: 12, overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr>{["Project", "Progress", "Next due", "HubSpot ticket"].map((h) => <th key={h} style={th}>{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {rows.map(({ p, total, done, next, overdue }) => (
+                <tr key={p.id} onClick={() => onOpenProject(p.id)} style={{ cursor: "pointer" }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = c.bgCardHover; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
+                  <td style={{ ...td, maxWidth: 460 }}>
+                    <div style={{ fontSize: 15, fontWeight: 600, color: c.text }}>{p.name}</div>
+                    {p.description && <div style={{ fontSize: 12.5, color: c.textSecondary, marginTop: 3, lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.description}</div>}
+                  </td>
+                  <td style={{ ...td, whiteSpace: "nowrap" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <div style={{ width: 80, height: 6, borderRadius: 3, background: c.borderSubtle, overflow: "hidden" }}><div style={{ width: `${total ? (done / total) * 100 : 0}%`, height: "100%", background: c.accent }} /></div>
+                      <span style={{ fontSize: 12.5, color: c.textSecondary }}>{done}/{total}</span>
+                    </div>
+                    {overdue > 0 && <div style={{ fontSize: 11.5, color: c.accentRed, marginTop: 4 }}>{overdue} overdue</div>}
+                  </td>
+                  <td style={{ ...td, fontSize: 13, color: c.text, whiteSpace: "nowrap" }}>
+                    {next ? <><div>{next.due}</div><div style={{ fontSize: 11.5, color: c.textMuted, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis" }}>{next.title}</div></> : <span style={{ color: c.textMuted }}>None</span>}
+                  </td>
+                  <td style={{ ...td, fontSize: 13, color: p.hubspot_ticket_id ? c.text : c.textMuted }}>{p.hubspot_ticket_id ? `#${p.hubspot_ticket_id}` : "None"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {projects.length === 0 && (
-        <div style={{ ...card, padding: "48px 24px", textAlign: "center" }}>
-          <div style={{ fontSize: 32, marginBottom: 12 }}>&#128203;</div>
+        <div style={{ background: c.bgCard, border: `1px solid ${c.border}`, borderRadius: 12, padding: "48px 24px", textAlign: "center" }}>
           <div style={{ fontSize: 15, fontWeight: 600, color: c.text, fontFamily: FONT, marginBottom: 6 }}>No projects yet</div>
           <div style={{ fontSize: 13, color: c.textMuted, fontFamily: FONT, marginBottom: 20 }}>{canCreate ? "Create your first project to get started." : "You don't have access to any projects. Ask an admin to grant you access."}</div>
-          {canCreate && (
-            <button onClick={() => setShowCreate(true)}
-              style={{ padding: "10px 24px", borderRadius: 8, border: "none", background: c.accent, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>
-              Create Project
-            </button>
-          )}
+          {canCreate && <button onClick={() => setShowCreate(true)} style={{ padding: "10px 24px", borderRadius: 8, border: "none", background: c.accent, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>Create project</button>}
         </div>
       )}
 
@@ -654,4 +633,4 @@ export default function ProjectsView({ projects, activeProjectId, onProjectChang
   );
 }
 
-export { CreateProjectModal };
+export { CreateProjectModal, ProjectAccessSection, ProjectMembersSection, ProjectSharingSection, ProjectPhasesSection };

@@ -19,7 +19,7 @@ import Sidebar, { EXPANDED_W, COLLAPSED_W } from "./Sidebar";
 import ProjectsView, { CreateProjectModal } from "./ProjectsView";
 import SettingsView from "./SettingsView";
 import ProofsView from "./proofing/ProofsView";
-import ProjectOverview from "./ProjectOverview";
+import ProjectPage from "./ProjectPage";
 import { ProofLinkContext } from "../lib/proofLinks.jsx";
 
 export default function Board({ user, onSignOut }) {
@@ -221,6 +221,7 @@ export default function Board({ user, onSignOut }) {
   const projectTasks = activeProjectId
     ? tasks.filter((t) => t.project_id === activeProjectId && !t.is_personal)
     : tasks.filter((t) => !t.is_personal && accessibleIds.has(t.project_id));
+  const allProjectTasks = tasks.filter((t) => !t.is_personal && accessibleIds.has(t.project_id));
   const personalTasks = tasks.filter((t) => t.is_personal);
   const filtered = projectTasks;
   const activeProject = projects.find((p) => p.id === activeProjectId);
@@ -239,8 +240,8 @@ export default function Board({ user, onSignOut }) {
   const proofLinks = {
     projects,
     tasks,
-    openProject: (id) => { openProject(id); setMode("user"); setView("board"); },
-    openTask: (t) => { if (t.project_id) openProject(t.project_id); setMode("user"); setView("board"); setModal(t); },
+    openProject: (id) => { openProject(id); setMode("user"); setView("project"); },
+    openTask: (t) => { if (t.project_id) openProject(t.project_id); setMode("user"); setView("project"); setModal(t); },
     openProof: (id) => { setModal(null); setMode("user"); setView("proofs"); setProofFocus({ openId: id }); },
     newProofFor: (t) => { setModal(null); setMode("user"); setView("proofs"); setProofFocus({ newFor: { projectId: t.project_id, taskId: t.id } }); },
   };
@@ -252,7 +253,7 @@ export default function Board({ user, onSignOut }) {
   return (
     <ProofLinkContext.Provider value={proofLinks}>
     <div style={{ fontFamily: FONT, background: c.bg, minHeight: "100vh", color: c.text, "--card-bg": c.bgCard, "--card-hover": c.bgCardHover, "--border": c.border, "--border-subtle": c.borderSubtle, "--text": c.text, "--text-secondary": c.textSecondary, "--text-muted": c.textMuted, "--bg": c.bg, "--bg-input": c.bgInput }}>
-      <Sidebar view={view} onNavigate={handleNavigate} user={user} onSignOut={onSignOut} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((p) => !p)} projects={projects} activeProjectId={activeProjectId} onProjectChange={openProject} onCreateProject={() => setShowCreateProject(true)} unreadNotifCount={unreadNotifCount} userRole={userRole} />
+      <Sidebar view={view === "project" ? "projects" : view} onNavigate={handleNavigate} user={user} onSignOut={onSignOut} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((p) => !p)} projects={projects} activeProjectId={activeProjectId} onProjectChange={openProject} onCreateProject={() => setShowCreateProject(true)} unreadNotifCount={unreadNotifCount} userRole={userRole} />
 
       {/* Main content — offset for fixed sidebar, full viewport height, no page scroll */}
       <div style={{ marginLeft: sidebarCollapsed ? COLLAPSED_W : EXPANDED_W, transition: "margin-left 0.2s ease", height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -275,7 +276,7 @@ export default function Board({ user, onSignOut }) {
             return (
               <div
                 key={pid}
-                onClick={() => setActiveProjectId(pid)}
+                onClick={() => { setActiveProjectId(pid); if (view !== "board") setView("project"); }}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -358,7 +359,7 @@ export default function Board({ user, onSignOut }) {
             <SettingsView user={user} />
           ) : view === "proofs" ? (
             <ProofsView projects={projects} focus={proofFocus} onFocusHandled={() => setProofFocus(null)} />
-          ) : projects.length === 0 && userRole !== "admin" && !["workflows", "projects"].includes(view) ? (
+          ) : projects.length === 0 && userRole !== "admin" && !["workflows", "projects", "project"].includes(view) ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>&#128274;</div>
               <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 8 }}>No projects yet</h2>
@@ -375,12 +376,12 @@ export default function Board({ user, onSignOut }) {
                 View Get Started guide
               </button>
             </div>
-          ) : !activeProjectId && ["board", "hitlist"].includes(view) ? (
+          ) : !activeProjectId && view === "board" ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
               <div style={{ fontSize: 40, marginBottom: 12 }}>&#128269;</div>
               <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 6 }}>Pick a project first</h2>
               <div style={{ fontSize: 13, color: c.textMuted, fontFamily: FONT, maxWidth: 420, lineHeight: 1.55, marginBottom: 18 }}>
-                The {view === "board" ? "Board" : "Hit List"} view is project-specific. Open the project dropdown in the sidebar, select a project, or click a task on My Stuff to jump into one.
+                The Board is per project. Open the project dropdown in the sidebar, pick a project from Projects, or click a task on My Stuff to jump into one.
               </div>
               <button
                 onClick={() => setView("mystuff")}
@@ -390,14 +391,18 @@ export default function Board({ user, onSignOut }) {
               </button>
             </div>
           ) : (<>
-          {["board", "hitlist"].includes(view) && activeProject && <ProjectOverview project={activeProject} tasks={projectTasks} />}
           {view === "board" && <KanbanView tasks={filtered} allTasks={projectTasks} onTaskClick={(t) => setModal(t)} onAddTask={(s) => { setDefSt(s); setModal("new"); }} onStatusChange={changeStatus} projectId={activeProjectId} />}
 
-          {view === "hitlist" && <HitListView tasks={projectTasks} onTaskClick={(t) => setModal(t)} />}
+          {view === "hitlist" && <HitListView tasks={allProjectTasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} />}
           {view === "updates" && <NotificationsView allTasks={projectTasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} projectId={activeProjectId} user={user} />}
-          {view === "mystuff" && <MyStuffView user={user} tasks={projectTasks} personalTasks={personalTasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} projectId={activeProjectId} onAddPersonalTask={(t) => { const newTask = { ...t, is_personal: true, project_id: activeProjectId || null }; save(newTask); }} />}
-          {view === "workflows" && <WorkflowsView user={user} projects={projects} onProjectCreated={(p, newTasks) => { setProjects((prev) => [...prev, p]); setTasks((prev) => [...prev, ...newTasks]); openProject(p.id); setView("board"); }} userRole={userRole} />}
-          {view === "projects" && <ProjectsView projects={projects} activeProjectId={activeProjectId} onProjectChange={openProject} onProjectsUpdate={setProjects} userRole={userRole} />}
+          {view === "mystuff" && <MyStuffView user={user} tasks={allProjectTasks} personalTasks={personalTasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} projectId={null} onAddPersonalTask={(t) => { const newTask = { ...t, is_personal: true, project_id: activeProjectId || null }; save(newTask); }} />}
+          {view === "workflows" && <WorkflowsView user={user} projects={projects} onProjectCreated={(p, newTasks) => { setProjects((prev) => [...prev, p]); setTasks((prev) => [...prev, ...newTasks]); openProject(p.id); setView("project"); }} userRole={userRole} />}
+          {view === "projects" && <ProjectsView projects={projects} tasks={tasks} onOpenProject={(id) => { openProject(id); setView("project"); }} onProjectsUpdate={setProjects} userRole={userRole} />}
+          {view === "project" && (activeProject
+            ? <ProjectPage key={activeProject.id} project={activeProject} tasks={projectTasks} projects={projects} userRole={userRole} onProjectsUpdate={setProjects}
+                onTaskClick={(t) => setModal(t)} onAddTask={() => { setDefSt("Not Started"); setModal("new"); }}
+                onDeleted={(id) => { closeProject(id); setView("projects"); }} />
+            : <ProjectsView projects={projects} tasks={tasks} onOpenProject={(id) => { openProject(id); setView("project"); }} onProjectsUpdate={setProjects} userRole={userRole} />)}
           </>)}
         </div>
       </div>

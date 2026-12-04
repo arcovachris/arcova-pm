@@ -3,16 +3,11 @@ import { FONT, FONT_DISPLAY } from "../utils/constants";
 import { useColors } from "../lib/theme.jsx";
 import { supabase } from "../lib/supabase";
 import { hubspotUrl } from "../utils/helpers";
-import { useProofStore } from "../lib/proofStore";
-import { useProofLinks } from "../lib/proofLinks.jsx";
-import { StatusPill } from "./proofing/ui";
 
 // What a project is, why it exists, and what it ties to: the description, purpose, HubSpot ticket,
-// deliverable, the workflow it came from, its progress, and any proofs raised from its tasks.
+// deliverable, the workflow it came from, and its progress.
 export default function ProjectOverview({ project, tasks }) {
   const c = useColors();
-  const { proofs } = useProofStore();
-  const proofCtx = useProofLinks();
   const [open, setOpen] = useState(true);
   const [workflow, setWorkflow] = useState(null);
 
@@ -28,10 +23,8 @@ export default function ProjectOverview({ project, tasks }) {
   const active = tasks.filter((t) => t.status !== "Canceled");
   const done = active.filter((t) => t.status === "Complete").length;
   const pct = active.length ? Math.round((done / active.length) * 100) : 0;
-  const projectProofs = proofs.filter((p) => p.projectId === project.id);
   const ticket = project.hubspot_ticket_id || "";
   const ticketHref = hubspotUrl(ticket);
-  const taskTitle = (id) => tasks.find((t) => t.id === id)?.title;
 
   const label = { fontSize: 10, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: c.textMuted, marginBottom: 4, fontFamily: FONT };
   const body = { fontSize: 13.5, lineHeight: 1.55, color: c.text, fontFamily: FONT };
@@ -86,19 +79,6 @@ export default function ProjectOverview({ project, tasks }) {
             </div>
           </div>
 
-          <div style={{ marginTop: 18 }}>
-            <div style={label}>Proofs ({projectProofs.length})</div>
-            {projectProofs.length === 0 && <div style={{ ...body, ...muted }}>No proofs have been routed from this project's tasks yet.</div>}
-            {projectProofs.map((p) => (
-              <div key={p.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "9px 12px", marginTop: 6, borderRadius: 8, background: c.bg, border: `1px solid ${c.border}` }}>
-                <div style={{ minWidth: 0 }}>
-                  <span onClick={() => proofCtx.openProof(p.id)} style={{ fontSize: 13.5, fontWeight: 600, color: c.accentBlue, cursor: "pointer" }}>{p.title} ↗</span>
-                  <div style={{ fontSize: 12, color: c.textMuted, marginTop: 2 }}>Version {p.version}{taskTitle(p.taskId) ? <> · for task "{taskTitle(p.taskId)}"</> : null}</div>
-                </div>
-                <StatusPill status={p.status} />
-              </div>
-            ))}
-          </div>
         </div>
       )}
     </div>

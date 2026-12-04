@@ -15,6 +15,8 @@ export default function ProofsView({ projects = [], focus, onFocusHandled }) {
   const [showNew, setShowNew] = useState(false);
   const [toast, setToast] = useState(null);
   const [preset, setPreset] = useState({});
+  const [expandAll, setExpandAll] = useState(true); // expanded = full detail; condensed = title, version, status
+  const [overrides, setOverrides] = useState({});
 
   // Arriving from a task: open a specific proof, or start a new one for that task.
   useEffect(() => {
@@ -61,6 +63,7 @@ export default function ProofsView({ projects = [], focus, onFocusHandled }) {
           })}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 11.5, color: c.textMuted, paddingBottom: 6 }}>
+          <Btn small onClick={() => { setExpandAll((v) => !v); setOverrides({}); }}>{expandAll ? "Condense all" : "Expand all"}</Btn>
           <SOCD rec={{ role: "approver", sentAt: 1, openedAt: 1 }} size={17} />
           <span><strong style={{ color: c.textSecondary }}>S</strong>ent · <strong style={{ color: c.textSecondary }}>O</strong>pened · <strong style={{ color: c.textSecondary }}>C</strong>ommented · <strong style={{ color: c.textSecondary }}>D</strong>ecision</span>
         </div>
@@ -77,11 +80,25 @@ export default function ProofsView({ projects = [], focus, onFocusHandled }) {
           const hit = recipientOf(p, persona);
           const waiting = needsAction(p, persona);
           const vComments = p.comments.filter((cm) => cm.version === p.version).length;
+          const expanded = overrides[p.id] ?? expandAll;
+          const toggle = (e) => { e.stopPropagation(); setOverrides((o) => ({ ...o, [p.id]: !expanded })); };
+          const chevron = <button onClick={toggle} aria-label={expanded ? "Condense" : "Expand"} title={expanded ? "Condense" : "Expand"} style={{ background: "none", border: "none", cursor: "pointer", color: c.textMuted, fontSize: 14, padding: "0 4px", lineHeight: 1 }}>{expanded ? "\u25BE" : "\u25B8"}</button>;
+          if (!expanded) return (
+            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, background: c.bgCard, border: `1px solid ${c.border}`, borderLeft: `3px solid ${waiting ? c.accentAmber : p.status === "approved" ? GREEN : c.border}`, borderRadius: 10, padding: "10px 14px" }}>
+              {chevron}
+              <VersionBadge n={p.version} size={12} />
+              <h3 onClick={() => setOpenId(p.id)} style={{ fontSize: 15, margin: 0, color: c.text, cursor: "pointer", flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.title}</h3>
+              <span style={{ fontSize: 12, color: c.textMuted, whiteSpace: "nowrap" }}>Version {p.version}</span>
+              <StatusPill status={p.status} />
+              <Btn small primary={waiting} onClick={() => setOpenId(p.id)}>{waiting ? "Review" : "Open"}</Btn>
+            </div>
+          );
           return (
             <div key={p.id} style={{ background: c.bgCard, border: `1px solid ${c.border}`, borderLeft: `3px solid ${waiting ? c.accentAmber : p.status === "approved" ? GREEN : c.border}`, borderRadius: 10, padding: "14px 16px" }}>
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    {chevron}
                     <VersionBadge n={p.version} size={13} />
                     <h3 onClick={() => setOpenId(p.id)} style={{ fontSize: 18, margin: 0, color: c.text, cursor: "pointer" }}>{p.title}</h3>
                   </div>

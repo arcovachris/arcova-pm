@@ -31,6 +31,21 @@ export const ADVISOR_PERSONALIZED = {
   ],
 };
 
+export const BLOG_POST = {
+  name: "Blog Post",
+  description: "Standard path for a blog post, from choosing the topic through publication.",
+  ticket_type: "Blog Request",
+  purpose: "Keep the blog consistent and on schedule, with every post reviewed before it goes live.",
+  deliverable: "A published blog post",
+  steps: [
+    { title: "Define blog topic", description: "Pick the question the post answers and the single takeaway for the reader.", days: 2 },
+    { title: "Draft blog post", description: "Write the first full draft of the post.", days: 4 },
+    { title: "Gather blog images", description: "Cover image plus one visual per major section.", days: 3 },
+    { title: "Review", description: "Route the draft as a proof for editorial review and approval before it is published.", days: 2 },
+    { title: "Publication", description: "Publish the approved post and share it with the partner list.", days: 1 },
+  ],
+};
+
 // Build a project and its ordered tasks (each depends on the step before it).
 export function buildWorkflowRun(template, { name, ticketId = "", startDate, owner = "Unassigned" }) {
   const today = new Date().toISOString().slice(0, 10);

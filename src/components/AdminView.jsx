@@ -3,6 +3,7 @@ import { FONT } from "../utils/constants";
 import { useColors } from "../lib/theme.jsx";
 import { pD } from "../utils/helpers";
 import { isClosed, isStalled } from "../utils/risks";
+import { ProjectAccessSection } from "./ProjectsView";
 
 // Admin overview: what each associate is working on, rolled up from the tasks they track.
 // First pass — the detailed admin reporting will be specified separately.
@@ -130,6 +131,18 @@ export default function AdminView({ tasks, projects }) {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div style={{ ...card, marginTop: 22 }}>
+        <div style={{ padding: "14px 16px 4px", fontSize: 15, fontWeight: 600, color: c.text, fontFamily: FONT }}>Project access</div>
+        <div style={{ padding: "0 16px 6px", fontSize: 12.5, color: c.textSecondary, fontFamily: FONT }}>Choose who can see each project. Admins always see everything.</div>
+        {projects.length === 0 && <div style={{ padding: "8px 16px 16px", fontSize: 13, color: c.textMuted, fontFamily: FONT }}>No projects yet.</div>}
+        {projects.map((p) => (
+          <div key={p.id} style={{ borderTop: `1px solid ${c.borderSubtle}` }}>
+            <div style={{ padding: "12px 16px 0", fontSize: 13.5, fontWeight: 600, color: c.text, fontFamily: FONT }}>{p.name}</div>
+            <ProjectAccessSection projectId={p.id} c={c} />
+          </div>
+        ))}
       </div>
     </div>
   );
