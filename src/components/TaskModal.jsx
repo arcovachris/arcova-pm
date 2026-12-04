@@ -4,12 +4,18 @@ import { parseDeps, calcDur, addDays, safeUrl, hubspotUrl } from "../utils/helpe
 import { useColors } from "../lib/theme.jsx";
 import { useProjectTeam, addProjectMember } from "../lib/projectTeam";
 import CommentThread from "./CommentThread";
+import { useProofStore } from "../lib/proofStore";
+import { useProofLinks } from "../lib/proofLinks.jsx";
+import { StatusPill } from "./proofing/ui";
 
 export default function TaskModal({ task, onSave, onDelete, onClose, allTasks, onOpenTask, user, projectId, projectPhases }) {
   const c = useColors();
   const { team: projectTeam, refresh: refreshTeam } = useProjectTeam(projectId);
   const phases = Array.isArray(projectPhases) && projectPhases.length > 0 ? projectPhases : DEFAULT_PHASES;
   const [form, setForm] = useState(task);
+  const proofCtx = useProofLinks();
+  const { proofs: allProofs } = useProofStore();
+  const taskProofs = allProofs.filter((p) => p.taskId === task?.id);
   const [showAddMember, setShowAddMember] = useState(false);
   const [newMember, setNewMember] = useState({ name: "", email: "" });
   const [addingMember, setAddingMember] = useState(false);
@@ -198,6 +204,25 @@ export default function TaskModal({ task, onSave, onDelete, onClose, allTasks, o
               {hubspotUrl(form.hubspot_ticket_id) && <a href={hubspotUrl(form.hubspot_ticket_id)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, fontWeight: 600, color: c.accent, textDecoration: "none", fontFamily: FONT, marginTop: 4, whiteSpace: "nowrap" }}>Open ticket &#8599;</a>}
             </div>
           </div>
+          {/* Proofs attached to this task */}
+          {!isNew && (
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <L>Proofs ({taskProofs.length})</L>
+                <button type="button" onClick={() => proofCtx.newProofFor(form)} style={{ fontSize: 11, fontWeight: 600, color: c.accent, background: "none", border: "none", cursor: "pointer", fontFamily: FONT }}>+ New proof</button>
+              </div>
+              {taskProofs.length === 0 && <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT, marginTop: 6 }}>No proofs yet. Route a document for review and approval from this task.</div>}
+              {taskProofs.map((p) => (
+                <div key={p.id} style={{ marginTop: 8, padding: "8px 10px", borderRadius: 8, background: c.bgCardHover, border: `1px solid ${c.border}`, fontFamily: FONT }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <span onClick={() => proofCtx.openProof(p.id)} style={{ fontSize: 13, fontWeight: 600, color: c.text, cursor: "pointer", textDecoration: "underline", textDecorationColor: c.border }}>{p.title}</span>
+                    <StatusPill status={p.status} />
+                  </div>
+                  <div style={{ fontSize: 11.5, color: c.textMuted, marginTop: 4 }}>Version {p.version} · {p.fileName}</div>
+                </div>
+              ))}
+            </div>
+          )}
           {/* Predecessors */}
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

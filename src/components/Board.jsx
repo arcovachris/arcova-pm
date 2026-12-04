@@ -19,6 +19,8 @@ import Sidebar, { EXPANDED_W, COLLAPSED_W } from "./Sidebar";
 import ProjectsView, { CreateProjectModal } from "./ProjectsView";
 import SettingsView from "./SettingsView";
 import ProofsView from "./proofing/ProofsView";
+import ProjectOverview from "./ProjectOverview";
+import { ProofLinkContext } from "../lib/proofLinks.jsx";
 
 export default function Board({ user, onSignOut }) {
   const c = useColors();
@@ -26,6 +28,7 @@ export default function Board({ user, onSignOut }) {
   const [view, setView] = useState("mystuff");
   const [mode, setMode] = useState("user"); // 'user' | 'admin'
   const [modal, setModal] = useState(null);
+  const [proofFocus, setProofFocus] = useState(null);
   const [pendingNewTaskId, setPendingNewTaskId] = useState(null);
   const [defSt, setDefSt] = useState("Not Started");
   const [loaded, setLoaded] = useState(false);
@@ -232,11 +235,22 @@ export default function Board({ user, onSignOut }) {
 
   if (!loaded) return null;
 
+  // Proofs <-> tasks/projects: the Proofs module calls these to jump back to where a proof came from.
+  const proofLinks = {
+    projects,
+    tasks,
+    openProject: (id) => { openProject(id); setMode("user"); setView("board"); },
+    openTask: (t) => { if (t.project_id) openProject(t.project_id); setMode("user"); setView("board"); setModal(t); },
+    openProof: (id) => { setModal(null); setMode("user"); setView("proofs"); setProofFocus({ openId: id }); },
+    newProofFor: (t) => { setModal(null); setMode("user"); setView("proofs"); setProofFocus({ newFor: { projectId: t.project_id, taskId: t.id } }); },
+  };
+
   const handleNavigate = (id) => {
     setView(id);
   };
 
   return (
+    <ProofLinkContext.Provider value={proofLinks}>
     <div style={{ fontFamily: FONT, background: c.bg, minHeight: "100vh", color: c.text, "--card-bg": c.bgCard, "--card-hover": c.bgCardHover, "--border": c.border, "--border-subtle": c.borderSubtle, "--text": c.text, "--text-secondary": c.textSecondary, "--text-muted": c.textMuted, "--bg": c.bg, "--bg-input": c.bgInput }}>
       <Sidebar view={view} onNavigate={handleNavigate} user={user} onSignOut={onSignOut} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((p) => !p)} projects={projects} activeProjectId={activeProjectId} onProjectChange={openProject} onCreateProject={() => setShowCreateProject(true)} unreadNotifCount={unreadNotifCount} userRole={userRole} />
 
@@ -343,7 +357,7 @@ export default function Board({ user, onSignOut }) {
           ) : view === "settings" ? (
             <SettingsView user={user} />
           ) : view === "proofs" ? (
-            <ProofsView projects={projects} />
+            <ProofsView projects={projects} focus={proofFocus} onFocusHandled={() => setProofFocus(null)} />
           ) : projects.length === 0 && userRole !== "admin" && !["workflows", "projects"].includes(view) ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>&#128274;</div>
@@ -376,6 +390,7 @@ export default function Board({ user, onSignOut }) {
               </button>
             </div>
           ) : (<>
+          {["board", "hitlist"].includes(view) && activeProject && <ProjectOverview project={activeProject} tasks={projectTasks} />}
           {view === "board" && <KanbanView tasks={filtered} allTasks={projectTasks} onTaskClick={(t) => setModal(t)} onAddTask={(s) => { setDefSt(s); setModal("new"); }} onStatusChange={changeStatus} projectId={activeProjectId} />}
 
           {view === "hitlist" && <HitListView tasks={projectTasks} onTaskClick={(t) => setModal(t)} />}
@@ -408,5 +423,6 @@ export default function Board({ user, onSignOut }) {
         />
       )}
     </div>
+    </ProofLinkContext.Provider>
   );
 }

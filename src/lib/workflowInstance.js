@@ -7,11 +7,27 @@ export const ADVISOR_ONBOARDING = {
   name: "Advisor Onboarding",
   description: "Standard workflow for onboarding a new advisor, from folder setup through the kickoff call.",
   ticket_type: "Advisor Onboarding",
+  purpose: "Get every new advisor set up the same way so they can start serving clients quickly.",
+  deliverable: "A complete onboarding package, delivered through the onboarding call",
   steps: [
     { title: "Create Google folder", description: "Set up the advisor's shared Google Drive folder and permissions.", days: 1 },
     { title: "Create onboarding materials", description: "Build the day-one deliverables and onboarding materials for this advisor.", days: 3 },
     { title: "Review onboarding materials", description: "Review the materials for accuracy and completeness before they go to the advisor.", days: 2 },
     { title: "Onboarding call with new advisor", description: "Hold the onboarding call and walk the advisor through the materials.", days: 1 },
+  ],
+};
+
+export const ADVISOR_PERSONALIZED = {
+  name: "Advisor Personalized Materials",
+  description: "Produce a personalized marketing piece for an advisor: collect their details, have design update the template, review it, and send it back.",
+  ticket_type: "Personalized Materials Request",
+  purpose: "Advisors want materials with their own name, photo and story. A standard process keeps them accurate, compliant and quick to turn around.",
+  deliverable: "Personalized advisor piece (PDF) approved and delivered to the advisor",
+  steps: [
+    { title: "Gather all personalized elements", description: "Collect the advisor's name, headshot, bio, contact details and any approved stats.", days: 2 },
+    { title: "Send to designer for updates", description: "Send the elements and the base template to the designer to build the personalized version.", days: 3 },
+    { title: "Review updates made", description: "Check the designer's version against the request and route it as a proof for approval.", days: 2 },
+    { title: "Send updated piece to advisor", description: "Send the approved final piece to the advisor and confirm receipt.", days: 1 },
   ],
 };
 
@@ -27,6 +43,8 @@ export function buildWorkflowRun(template, { name, ticketId = "", startDate, own
     id: projectId,
     name,
     description: template.description || "",
+    purpose: template.purpose || "",
+    deliverable: template.deliverable || "",
     status: "active",
     created_at: new Date().toISOString(),
     is_public: false,

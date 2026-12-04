@@ -2,12 +2,14 @@ import { useState, useRef } from "react";
 import { FONT } from "../../utils/constants";
 import { useColors } from "../../lib/theme.jsx";
 import { TEAM, uid, putFile, fileTypeOf, createProof, saveTemplate } from "../../lib/proofStore";
+import { useProofLinks } from "../../lib/proofLinks.jsx";
 import { Btn } from "./ui";
 
 const cloneStages = (stages) => stages.map((s) => ({ key: uid(), name: s.name, recipients: s.recipients.map((x) => ({ ...x })) }));
 
-export default function NewProofModal({ templates, ownerId, projects = [], onClose, onCreated }) {
+export default function NewProofModal({ templates, ownerId, projects = [], preset = {}, onClose, onCreated }) {
   const c = useColors();
+  const { tasks: allTasks } = useProofLinks();
   const fileRef = useRef(null);
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState("");
@@ -16,7 +18,9 @@ export default function NewProofModal({ templates, ownerId, projects = [], onClo
   const [saveAs, setSaveAs] = useState("");
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(preset.projectId || "");
+  const [taskId, setTaskId] = useState(preset.taskId || "");
+  const projectTasks = allTasks.filter((t) => projectId && t.project_id === projectId && !t.is_personal);
 
   const pickFile = (f) => {
     if (!f) return;
@@ -42,7 +46,7 @@ export default function NewProofModal({ templates, ownerId, projects = [], onClo
     const fileKey = "f-" + uid();
     await putFile(fileKey, file);
     if (saveAs.trim()) saveTemplate(saveAs.trim(), stages);
-    const id = createProof({ title: title.trim(), fileName: file.name, fileType: fileTypeOf(file), fileKey, stages, ownerId, projectId: projectId || null });
+    const id = createProof({ title: title.trim(), fileName: file.name, fileType: fileTypeOf(file), fileKey, stages, ownerId, projectId: projectId || null, taskId: taskId || null });
     onCreated(id, stages[0].recipients.length);
   };
 
@@ -87,10 +91,19 @@ export default function NewProofModal({ templates, ownerId, projects = [], onClo
 
           <div>
             <label style={label} htmlFor="proof-project">Project (optional)</label>
-            <select id="proof-project" style={input} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+            <select id="proof-project" style={input} value={projectId} onChange={(e) => { setProjectId(e.target.value); setTaskId(""); }}>
               <option value="">Not attached to a project</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
+            {projectId && (
+              <>
+                <label style={{ ...label, marginTop: 12 }} htmlFor="proof-task">Task this proof is for (optional)</label>
+                <select id="proof-task" style={input} value={taskId} onChange={(e) => setTaskId(e.target.value)}>
+                  <option value="">Not attached to a task</option>
+                  {projectTasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+                </select>
+              </>
+            )}
           </div>
 
           <div>

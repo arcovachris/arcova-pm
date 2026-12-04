@@ -6,6 +6,7 @@ import {
   markOpened, addComment, addReply, toggleResolved, deleteComment, setDecision, resendToBlockers, advanceStage,
 } from "../../lib/proofStore";
 import { Avatar, Btn, StatusPill, StageTracker, PersonaSwitch, VersionBadge, versionOutcome, toneColor, stageColor, GREEN, fmt, ago } from "./ui";
+import ProofSource from "./ProofSource";
 import RouteVersionModal from "./RouteVersionModal";
 import DocPages from "./DocPages";
 
@@ -227,6 +228,8 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
         <div style={{ flex: 1 }} />
         <PersonaSwitch persona={persona} />
       </div>
+
+      {(proof.projectId || proof.taskId) && <div style={{ flexShrink: 0, padding: "8px 16px", background: c.bgHeader, borderBottom: `1px solid ${c.border}` }}><ProofSource proof={proof} compact /></div>}
 
       {!isCurrent && (
         <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, padding: "7px 16px", background: `${c.accentAmber}22`, borderBottom: `1px solid ${c.border}`, fontSize: 12.5, color: c.text }}>

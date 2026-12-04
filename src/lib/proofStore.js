@@ -3,7 +3,7 @@
 // so the whole flow can be demoed without a backend. Swap this file for Supabase later.
 import { useSyncExternalStore } from "react";
 
-const KEY = "projecthq-proofs-v2";
+const KEY = "projecthq-proofs-v3";
 export const ME = "me";
 
 export const TEAM = [
@@ -166,6 +166,44 @@ function seed() {
         { ts: h(110), text: "All stages approved. This asset is approved for external use." },
       ],
     },
+    // Proofs that come from a task. projectId/taskId match the sample projects in demoSeed.js.
+    {
+      id: "p-personalized", title: "Harper & Co personalized brochure", fileName: "harper-co-personalized-brochure-v1.pdf", fileType: "sample", sampleId: "personalized", fileKey: null,
+      ownerId: ME, createdAt: h(30), version: 1, status: "in_review", currentStage: 1,
+      projectId: "proj-pers-1", taskId: "t-pers-3",
+      stages: [
+        { id: uid(), name: "Design check", status: "complete", recipients: [done("u2", "approver", 20, "approved_changes")] },
+        { id: uid(), name: "Compliance", status: "active", recipients: [{ ...r("u3", "approver"), sentAt: h(19), openedAt: h(6), commentedAt: h(5) }] },
+      ],
+      comments: [
+        { id: uid(), authorId: "u2", page: 1, version: 1, createdAt: h(21), resolved: true, text: "Headshot is the low-resolution version. Swap in the original from the advisor's folder.", replies: [{ id: uid(), authorId: ME, createdAt: h(20), text: "Done, updated in the next round." }],
+          markup: { type: "rect", color: "#2f6b73", x: 64, y: 190, w: 190, h: 220 } },
+        { id: uid(), authorId: "u3", page: 1, version: 1, createdAt: h(5), resolved: false, text: "The performance figure needs its required disclosure in the footer before this can go to the advisor.", replies: [],
+          markup: { type: "arrow", color: "#c8473f", x1: 650, y1: 860, x2: 570, y2: 792 } },
+      ],
+      activity: [
+        { ts: h(30), text: "You routed Version 1." },
+        { ts: h(30), text: "Stage 1 (Design check): review email sent to Jordan Lee." },
+        { ts: h(20), text: "Stage 1 (Design check) approved by everyone." },
+        { ts: h(19), text: "Stage 2 (Compliance): review email sent to Priya Shah." },
+      ],
+    },
+    {
+      id: "p-blog", title: "Blog draft: How to create a blog", fileName: "how-to-create-a-blog-draft.pdf", fileType: "sample", sampleId: "blog", fileKey: null,
+      ownerId: ME, createdAt: h(14), version: 1, status: "in_review", currentStage: 0,
+      projectId: "proj-blog", taskId: "t-blog-4",
+      stages: [
+        { id: uid(), name: "Editorial review", status: "active", recipients: [{ ...r("u1", "approver"), sentAt: h(14), openedAt: h(8) }, { ...r("u7", "reviewer"), sentAt: h(14), openedAt: h(10), commentedAt: h(9) }] },
+        stage("Compliance", [r("u3", "approver")]),
+      ],
+      comments: [
+        { id: uid(), authorId: "u7", page: 1, version: 1, createdAt: h(9), resolved: false, text: "Step 3 reads a little thin. Could we add one concrete example?", replies: [], markup: { type: "pin", color: "#c99a2e", x: 640, y: 640 } },
+      ],
+      activity: [
+        { ts: h(14), text: "You routed Version 1." },
+        { ts: h(14), text: "Stage 1 (Editorial review): review email sent to Maya Patel, Sam Okafor." },
+      ],
+    },
   ];
   return { persona: ME, templates, proofs };
 }
@@ -257,13 +295,13 @@ export function needsAction(p, userId) {
 export const setPersona = (id) => mutate((s) => { s.persona = id; });
 export const resetDemo = () => commit(seed());
 
-export function createProof({ title, fileName, fileType, fileKey, stages, ownerId, projectId }) {
+export function createProof({ title, fileName, fileType, fileKey, stages, ownerId, projectId, taskId }) {
   const id = "p-" + uid();
   mutate((s) => {
     const p = {
       id, title, fileName, fileType, fileKey, ownerId, createdAt: nowIso(), version: 1, status: "in_review", currentStage: 0,
       stages: stages.map((st) => stage(st.name, st.recipients.map((x) => r(x.userId, x.role)))),
-      comments: [], activity: [], history: [], routedAt: nowIso(), versionNote: "", projectId: projectId || null,
+      comments: [], activity: [], history: [], routedAt: nowIso(), versionNote: "", projectId: projectId || null, taskId: taskId || null,
     };
     log(p, `${person(ownerId).name} routed Version 1.`);
     activateStage(p, 0);

@@ -1,18 +1,28 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FONT } from "../../utils/constants";
 import { useColors } from "../../lib/theme.jsx";
 import { useProofStore, person, canSee, needsAction, recipientOf, resetDemo } from "../../lib/proofStore";
 import { StatusPill, StageTracker, Btn, SOCD, PersonaSwitch, VersionBadge, versionOutcome, GREEN, ago } from "./ui";
 import NewProofModal from "./NewProofModal";
 import ProofViewer from "./ProofViewer";
+import ProofSource from "./ProofSource";
 
-export default function ProofsView({ projects = [] }) {
+export default function ProofsView({ projects = [], focus, onFocusHandled }) {
   const c = useColors();
   const { proofs, templates, persona } = useProofStore();
   const [filter, setFilter] = useState("all");
   const [openId, setOpenId] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const [toast, setToast] = useState(null);
+  const [preset, setPreset] = useState({});
+
+  // Arriving from a task: open a specific proof, or start a new one for that task.
+  useEffect(() => {
+    if (!focus) return;
+    if (focus.openId) setOpenId(focus.openId);
+    if (focus.newFor) { setPreset(focus.newFor); setShowNew(true); }
+    onFocusHandled?.();
+  }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const visible = proofs.filter((p) => canSee(p, persona));
   const mine = visible.filter((p) => p.ownerId === persona);
@@ -67,7 +77,6 @@ export default function ProofsView({ projects = [] }) {
           const hit = recipientOf(p, persona);
           const waiting = needsAction(p, persona);
           const vComments = p.comments.filter((cm) => cm.version === p.version).length;
-          const projectName = projects.find((x) => x.id === p.projectId)?.name;
           return (
             <div key={p.id} style={{ background: c.bgCard, border: `1px solid ${c.border}`, borderLeft: `3px solid ${waiting ? c.accentAmber : p.status === "approved" ? GREEN : c.border}`, borderRadius: 10, padding: "14px 16px" }}>
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
@@ -78,8 +87,8 @@ export default function ProofsView({ projects = [] }) {
                   </div>
                   <div style={{ fontSize: 12, color: c.textMuted, marginTop: 4 }}>
                     Version {p.version} · {p.fileName} · {isOwner ? "routed by you" : `from ${person(p.ownerId).name}`} {ago(p.routedAt || p.createdAt)} · {vComments} {vComments === 1 ? "comment" : "comments"}
-                    {projectName && <> · <span style={{ color: c.textSecondary }}>Project: {projectName}</span></>}
                   </div>
+                  {(p.projectId || p.taskId) && <div style={{ marginTop: 8 }}><ProofSource proof={p} compact /></div>}
                   {(p.history || []).length > 0 && (
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 6, fontSize: 11.5, color: c.textMuted }}>
                       Earlier: {p.history.map((h) => <span key={h.version} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><VersionBadge n={h.version} muted size={10.5} /> {versionOutcome[h.status]}</span>)}
@@ -108,8 +117,8 @@ export default function ProofsView({ projects = [] }) {
         <div role="status" style={{ position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)", background: c.text, color: c.bgCard, padding: "10px 18px", borderRadius: 10, fontSize: 13, zIndex: 400, boxShadow: "0 8px 24px rgba(0,0,0,0.2)" }}>{toast}</div>
       )}
       {showNew && (
-        <NewProofModal templates={templates} ownerId={persona} projects={projects} onClose={() => setShowNew(false)}
-          onCreated={(id, n) => { setShowNew(false); setFilter("all"); setToast(`Proof sent. ${n} review ${n === 1 ? "email" : "emails"} sent for Stage 1 (simulated).`); setTimeout(() => setToast(null), 4500); }} />
+        <NewProofModal templates={templates} ownerId={persona} projects={projects} preset={preset} onClose={() => { setShowNew(false); setPreset({}); }}
+          onCreated={(id, n) => { setShowNew(false); setPreset({}); setFilter("all"); setToast(`Proof sent. ${n} review ${n === 1 ? "email" : "emails"} sent for Stage 1 (simulated).`); setTimeout(() => setToast(null), 4500); }} />
       )}
       {open && <ProofViewer key={`${persona}-${open.version}`} proof={open} persona={persona} onClose={() => setOpenId(null)} />}
     </div>

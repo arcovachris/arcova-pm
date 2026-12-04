@@ -32,3 +32,6 @@ legacy-prototype.jsx
 
 # Third-party brand assets stay local, not in the public repo
 public/brand/
+
+.vercel
+.env*

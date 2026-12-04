@@ -143,6 +143,54 @@ const SAMPLES = {
       </>
     ),
   ] },
+  personalized: { aspect: LETTER, pages: [
+    () => (
+      <>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 800, height: 120, background: teal }} />
+        <div style={{ ...abs(64, 40, 672), fontSize: 12, letterSpacing: "0.18em", color: "#d8e6e8", fontWeight: 600 }}>HARPER &amp; CO ADVISORS · PERSONALIZED MATERIALS</div>
+        <div style={{ ...abs(64, 64, 672), fontFamily: serif, fontSize: 30, color: "#fff" }}>Planning that fits your life</div>
+        <div style={{ ...abs(64, 190, 190), height: 220, borderRadius: 10, background: "linear-gradient(160deg,#c9d6d8,#8fa9ae)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 12 }}>advisor photo</div>
+        <div style={abs(284, 190, 452)}>
+          <div style={{ fontFamily: serif, fontSize: 28, color: ink, marginBottom: 4 }}>Morgan Harper, CFP®</div>
+          <P style={{ color: teal, fontWeight: 600, fontSize: 13 }}>Founding partner · Harper &amp; Co Advisors</P>
+          <P>For over fifteen years I have helped families and business owners turn long-term goals into a plan they can actually follow.</P>
+          <P>Every client gets a dedicated planning team, a written plan, and a review twice a year.</P>
+        </div>
+        <div style={abs(64, 450, 672)}>
+          <div style={{ fontFamily: serif, fontSize: 22, color: ink, marginBottom: 10 }}>How we work together</div>
+          <P><strong style={{ color: ink }}>1. Discover.</strong> We start with a conversation about what matters to you.</P>
+          <P><strong style={{ color: ink }}>2. Plan.</strong> You get a clear written plan with next steps and owners.</P>
+          <P><strong style={{ color: ink }}>3. Review.</strong> We check in twice a year and adjust as life changes.</P>
+        </div>
+        <div style={{ ...abs(64, 700, 672), background: "#f3eee7", borderRadius: 10, padding: 18 }}>
+          <div style={{ fontFamily: serif, fontSize: 30, color: teal }}>9.4% average annual return</div>
+          <P style={{ fontSize: 13, margin: 0 }}>across client portfolios over the last five years</P>
+        </div>
+        <div style={{ ...abs(64, 968, 672), fontSize: 11, color: "#9b9b95" }}>harperco.example · 555-0142</div>
+      </>
+    ),
+  ] },
+  blog: { aspect: LETTER, pages: [
+    () => (
+      <>
+        <div style={{ ...abs(64, 56, 672), fontSize: 12, letterSpacing: "0.18em", color: teal, fontWeight: 600 }}>BLOG · DRAFT FOR REVIEW</div>
+        <div style={{ ...abs(64, 92, 640), fontFamily: serif, fontSize: 42, lineHeight: 1.1, color: ink }}>How to create a blog</div>
+        <div style={{ ...abs(64, 210, 672), height: 150, borderRadius: 10, background: "linear-gradient(120deg,#2f6b73,#3f7186 55%,#c99a2e)" }} />
+        <div style={abs(64, 392, 672)}>
+          <P>A good blog starts with a reader and a reason. This short guide walks through the five steps from idea to published post.</P>
+          <div style={{ fontFamily: serif, fontSize: 22, color: ink, margin: "16px 0 8px" }}>1. Define the topic</div>
+          <P>Pick one question your reader is already asking, and write down the single takeaway you want them to leave with.</P>
+          <div style={{ fontFamily: serif, fontSize: 22, color: ink, margin: "16px 0 8px" }}>2. Draft the post</div>
+          <P>Write the whole first draft without editing. Aim for clear, short paragraphs and one idea per section.</P>
+          <div style={{ fontFamily: serif, fontSize: 22, color: ink, margin: "16px 0 8px" }}>3. Gather images</div>
+          <P>Add a cover image and one visual per major section.</P>
+          <div style={{ fontFamily: serif, fontSize: 22, color: ink, margin: "16px 0 8px" }}>4. Review and publish</div>
+          <P>Have a second reader check facts and tone, then schedule the post.</P>
+        </div>
+        <div style={{ ...abs(64, 968, 672), fontSize: 11, color: "#9b9b95" }}>Draft v1 · not for distribution</div>
+      </>
+    ),
+  ] },
   banner: { aspect: 0.42, pages: [
     () => (
       <>

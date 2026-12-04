@@ -40,3 +40,7 @@ create policy "Authenticated users manage workflows"
   with check (auth.role() = 'authenticated');
 
 create index if not exists workflow_templates_ticket_type_idx on public.workflow_templates (ticket_type);
+
+-- Project overview: why the project exists and what it delivers.
+alter table public.projects add column if not exists purpose text;
+alter table public.projects add column if not exists deliverable text;
