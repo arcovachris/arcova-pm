@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import jsPDF from "jspdf";
-import { FONT, STATUSES, PRIORITIES } from "../utils/constants";
+import { FONT, STATUSES, PRIORITIES, STATUS_COLORS } from "../utils/constants";
 import { fD, parseDeps, pD } from "../utils/helpers";
 import { generateHitList, getTaskRisks } from "../utils/risks";
 import { useColors } from "../lib/theme.jsx";
@@ -8,12 +8,11 @@ import { useColors } from "../lib/theme.jsx";
 export default function HitListView({ tasks, onTaskClick }) {
   const c = useColors();
   const d = useMemo(() => generateHitList(tasks), [tasks]);
-  const [chartMode, setChartMode] = useState("bar"); // 'bar' | 'circle' | 'histogram'
+  const [showClosed, setShowClosed] = useState(false);
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
   // Status breakdown
   const statusCounts = useMemo(() => STATUSES.map((s) => ({ label: s, count: tasks.filter((t) => t.status === s).length })), [tasks]);
-  const priorityCounts = useMemo(() => PRIORITIES.map((p) => ({ label: p, count: tasks.filter((t) => t.priority === p && !["Complete", "Canceled"].includes(t.status)).length })), [tasks]);
 
   // Milestones: tasks with due dates coming up, sorted by date
   const milestones = useMemo(() =>
@@ -136,10 +135,6 @@ export default function HitListView({ tasks, onTaskClick }) {
   // ── Styles ──
   const card = { background: c.bgCard, borderRadius: 10, border: `1px solid ${c.border}`, padding: 20 };
   const sectionTitle = { fontSize: 11, fontWeight: 700, color: c.textSecondary, textTransform: "uppercase", letterSpacing: "0.05em", fontFamily: FONT, marginBottom: 10 };
-  const taskRow = { padding: "7px 0", borderBottom: `1px solid ${c.borderSubtle}`, fontSize: 13, fontFamily: FONT, display: "flex", justifyContent: "space-between", alignItems: "center" };
-  const badge = (color) => ({ fontSize: 10, fontWeight: 600, color, background: color + "15", padding: "2px 8px", borderRadius: 4, fontFamily: FONT, whiteSpace: "nowrap" });
-  const thStyle = { padding: "6px 8px", fontSize: 9, fontWeight: 600, color: c.textMuted, textTransform: "uppercase", fontFamily: FONT };
-  const tdStyle = { padding: "8px 8px", fontSize: 11, fontFamily: FONT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 
   return (
     <div>
@@ -177,256 +172,93 @@ export default function HitListView({ tasks, onTaskClick }) {
         ))}
       </div>
 
-      {/* Status breakdown — toggleable chart */}
+      {/* Status breakdown: bar chart */}
       <div style={{ ...card, marginBottom: 20 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-          <div style={sectionTitle}>Status Breakdown</div>
-          <div style={{ display: "flex", gap: 4, background: c.border, borderRadius: 6, padding: 2 }}>
-            {[{ k: "bar", l: "Bar" }, { k: "circle", l: "Circle" }, { k: "histogram", l: "Histogram" }].map(({ k, l }) => (
-              <button key={k} onClick={() => setChartMode(k)} style={{
-                padding: "3px 10px", borderRadius: 4, border: "none", fontSize: 10, fontWeight: 600, cursor: "pointer", fontFamily: FONT,
-                background: chartMode === k ? c.bgCard : "transparent", color: chartMode === k ? c.text : c.textMuted,
-                boxShadow: chartMode === k ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
-              }}>{l}</button>
-            ))}
-          </div>
-        </div>
-
-        {/* Bar chart */}
-        {chartMode === "bar" && (
-          <div style={{ display: "flex", borderRadius: 6, overflow: "hidden", height: 24, background: c.borderSubtle }}>
-            {statusCounts.filter((s) => s.count > 0).map((s) => {
-              const pct = (s.count / tasks.length) * 100;
-              const colors = { "Not Started": "#9b9b95", "In Progress": "#3f7186", Blocked: "#c8473f", Complete: "#3f9a5c", Canceled: "#b8b2a7" };
-              return (
-                <div key={s.label} title={`${s.label}: ${s.count}`} style={{ width: `${pct}%`, background: colors[s.label], display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700, color: "#fff", fontFamily: FONT, minWidth: s.count > 0 ? 24 : 0 }}>
-                  {pct > 8 ? s.count : ""}
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Circle / donut chart */}
-        {chartMode === "circle" && (() => {
-          const total = tasks.length || 1;
-          const colors = { "Not Started": "#9b9b95", "In Progress": "#3f7186", Blocked: "#c8473f", Complete: "#3f9a5c", Canceled: "#b8b2a7" };
-          const r = 60, cx = 70, cy = 70, sw = 14;
-          const circumference = 2 * Math.PI * r;
-          let offset = 0;
-          return (
-            <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
-              <svg width={140} height={140}>
-                {statusCounts.filter((s) => s.count > 0).map((s) => {
-                  const pct = s.count / total;
-                  const dashLen = pct * circumference;
-                  const dashOff = -offset * circumference;
-                  offset += pct;
-                  return <circle key={s.label} cx={cx} cy={cy} r={r} fill="none" stroke={colors[s.label]} strokeWidth={sw} strokeDasharray={`${dashLen} ${circumference - dashLen}`} strokeDashoffset={dashOff} transform={`rotate(-90 ${cx} ${cy})`} />;
-                })}
-                <text x={cx} y={cy - 4} textAnchor="middle" style={{ fontSize: 18, fontWeight: 700, fill: c.text, fontFamily: FONT }}>{total}</text>
-                <text x={cx} y={cy + 12} textAnchor="middle" style={{ fontSize: 9, fill: c.textMuted, fontFamily: FONT }}>tasks</text>
-              </svg>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {statusCounts.map((s) => (
-                  <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, fontFamily: FONT, color: c.textSecondary }}>
-                    <span style={{ width: 10, height: 10, borderRadius: 2, background: colors[s.label], flexShrink: 0 }} />
-                    {s.label}: <span style={{ fontWeight: 600, color: c.text }}>{s.count}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* Histogram (vertical bars) */}
-        {chartMode === "histogram" && (() => {
-          const maxH = 100; // max bar height in px
+        <div style={sectionTitle}>Status Breakdown</div>
+        {(() => {
+          const maxH = 110;
           const max = Math.max(...statusCounts.map((s) => s.count), 1);
           const colors = { "Not Started": "#9b9b95", "In Progress": "#3f7186", Blocked: "#c8473f", Complete: "#3f9a5c", Canceled: "#b8b2a7" };
           return (
-            <div style={{ display: "flex", alignItems: "flex-end", gap: 12, height: maxH + 40, paddingTop: 20 }}>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 14, height: maxH + 44, paddingTop: 8, borderBottom: `1px solid ${c.border}` }}>
               {statusCounts.map((s) => {
                 const barH = s.count > 0 ? Math.max((s.count / max) * maxH, 4) : 0;
                 return (
-                  <div key={s.label} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 4 }}>{s.count}</div>
-                    <div style={{ width: "100%", height: barH, background: colors[s.label], borderRadius: "4px 4px 0 0", transition: "height 0.3s ease" }} />
-                    <div style={{ fontSize: 9, color: c.textMuted, fontFamily: FONT, textAlign: "center", whiteSpace: "nowrap", marginTop: 6 }}>{s.label}</div>
+                  <div key={s.label} title={`${s.label}: ${s.count}`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: c.text, fontFamily: FONT, marginBottom: 4 }}>{s.count}</div>
+                    <div style={{ width: "100%", maxWidth: 72, height: barH, background: colors[s.label], borderRadius: "4px 4px 0 0", transition: "height 0.3s ease" }} />
                   </div>
                 );
               })}
             </div>
           );
         })()}
+        <div style={{ display: "flex", gap: 14, marginTop: 6 }}>
+          {statusCounts.map((s) => (
+            <div key={s.label} style={{ flex: 1, fontSize: 11, color: c.textSecondary, fontFamily: FONT, textAlign: "center" }}>{s.label}</div>
+          ))}
+        </div>
+      </div>
 
-        {/* Legend (for bar mode) */}
-        {chartMode === "bar" && (
-          <div style={{ display: "flex", gap: 16, marginTop: 10, flexWrap: "wrap" }}>
-            {statusCounts.map((s) => {
-              const colors = { "Not Started": "#9b9b95", "In Progress": "#3f7186", Blocked: "#c8473f", Complete: "#3f9a5c", Canceled: "#b8b2a7" };
-              return (
-                <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontFamily: FONT, color: c.textSecondary }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 2, background: colors[s.label] }} />
-                  {s.label}: {s.count}
+      {/* One combined list across all projects */}
+      {(() => {
+        const closed = (t) => ["Complete", "Canceled"].includes(t.status);
+        const rows = tasks
+          .filter((t) => showClosed || !closed(t))
+          .sort((a, b) => {
+            const ao = a.due && !closed(a) && pD(a.due) < new Date() ? 0 : 1;
+            const bo = b.due && !closed(b) && pD(b.due) < new Date() ? 0 : 1;
+            return ao - bo || (a.due || "9999").localeCompare(b.due || "9999");
+          });
+        const closedCount = tasks.filter(closed).length;
+        const cols = "118px 76px minmax(200px, 2.2fr) 110px minmax(140px, 1.4fr)";
+        const th = { padding: "8px 10px", fontSize: 10, fontWeight: 600, color: c.textMuted, textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: FONT };
+        const td = { padding: "10px 10px", fontSize: 12, fontFamily: FONT, minWidth: 0, display: "flex", alignItems: "center" };
+        const clip = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+        return (
+          <div style={{ ...card, padding: 0, marginBottom: 20 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 16px 10px" }}>
+              <div style={{ ...sectionTitle, marginBottom: 0, color: c.text }}>All tasks ({rows.length})</div>
+              {closedCount > 0 && (
+                <button onClick={() => setShowClosed((v) => !v)} style={{ fontSize: 11, fontWeight: 600, color: c.textSecondary, background: "none", border: "none", cursor: "pointer", fontFamily: FONT }}>
+                  {showClosed ? "Hide completed" : `Show completed (${closedCount})`}
+                </button>
+              )}
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <div style={{ minWidth: 760 }}>
+                <div style={{ display: "grid", gridTemplateColumns: cols, background: c.bgCardHover, borderTop: `1px solid ${c.border}`, borderBottom: `1px solid ${c.border}` }}>
+                  <div style={th}>Status</div><div style={th}>Due</div><div style={th}>Description</div><div style={th}>Assignee</div><div style={th}>Dependencies</div>
                 </div>
-              );
-            })}
+                {rows.length === 0 && <div style={{ padding: "18px 16px", fontSize: 12.5, color: c.textMuted, fontFamily: FONT }}>No open tasks.</div>}
+                {rows.map((t, i) => {
+                  const st = STATUS_COLORS[t.status] || {};
+                  const overdue = t.due && !closed(t) && pD(t.due) < new Date();
+                  const deps = parseDeps(t.deps).map((id) => tasks.find((x) => x.id === id)).filter(Boolean);
+                  const waiting = deps.some((x) => !closed(x));
+                  return (
+                    <div key={t.id} onClick={() => onTaskClick && onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: cols, alignItems: "center", borderBottom: i < rows.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
+                      <div style={td}><span style={{ fontSize: 11, fontWeight: 600, color: st.text || c.textMuted, background: st.bg || c.badgeBg, padding: "3px 9px", borderRadius: 999, whiteSpace: "nowrap" }}>{t.status}</span></div>
+                      <div style={{ ...td, color: overdue ? "#ef4444" : c.textSecondary, fontWeight: overdue ? 600 : 400, whiteSpace: "nowrap" }}>{t.due ? fD(t.due) : "\u2014"}</div>
+                      <div style={{ ...td, flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: 2 }}>
+                        <div style={{ ...clip, maxWidth: "100%", color: c.text, fontWeight: 600, textDecoration: t.status === "Complete" ? "line-through" : "none" }}>{t.title}</div>
+                        {t.notes && <div style={{ ...clip, maxWidth: "100%", fontSize: 11.5, color: c.textMuted }}>{t.notes}</div>}
+                      </div>
+                      <div style={{ ...td, ...clip, color: c.textSecondary }}>{t.owner}</div>
+                      <div style={{ ...td, flexWrap: "wrap", gap: "2px 6px" }}>
+                        {deps.length === 0 ? <span style={{ color: c.textMuted }}>{"\u2014"}</span> : deps.map((dep) => (
+                          <button key={dep.id} onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11.5, color: closed(dep) ? c.textMuted : waiting ? "#b4382f" : "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0, textDecoration: closed(dep) ? "line-through" : "none" }}>{dep.title}</button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-        )}
-      </div>
-
-      {/* Main sections grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>
-        {/* Overdue */}
-        <div style={card}>
-          <div style={{ ...sectionTitle, color: "#ef4444" }}>Overdue ({d.overdue.length})</div>
-          {d.overdue.length === 0 ? (
-            <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div>
-          ) : (
-            <div style={{ borderRadius: 6, border: `1px solid ${c.border}`, overflow: "hidden" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", background: c.bgCardHover, borderBottom: `1px solid ${c.border}` }}>
-                <div style={thStyle}>Due</div><div style={thStyle}>Description</div><div style={thStyle}>Assignee</div><div style={thStyle}>Dependencies</div>
-              </div>
-              {d.overdue.map((t, i) => {
-                const depIds = parseDeps(t.deps);
-                const deps = depIds.map((id) => tasks.find((x) => x.id === id)).filter(Boolean);
-                return (
-                  <div key={i} onClick={() => onTaskClick && onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", borderBottom: i < d.overdue.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
-                    <div style={tdStyle}><span style={badge("#ef4444")}>{fD(t.due)}</span></div>
-                    <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
-                    <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
-                    <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
-                    ))}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Blocked */}
-        <div style={card}>
-          <div style={{ ...sectionTitle, color: "#f97316" }}>Blocked ({d.blocked.length})</div>
-          {d.blocked.length === 0 ? (
-            <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div>
-          ) : (
-            <div style={{ borderRadius: 6, border: `1px solid ${c.border}`, overflow: "hidden" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", background: c.bgCardHover, borderBottom: `1px solid ${c.border}` }}>
-                <div style={thStyle}>Due</div><div style={thStyle}>Description</div><div style={thStyle}>Assignee</div><div style={thStyle}>Dependencies</div>
-              </div>
-              {d.blocked.map((t, i) => {
-                const depIds = parseDeps(t.deps);
-                const deps = depIds.map((id) => tasks.find((x) => x.id === id)).filter(Boolean);
-                return (
-                  <div key={i} onClick={() => onTaskClick && onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", borderBottom: i < d.blocked.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
-                    <div style={tdStyle}>{t.due ? <span style={badge("#f97316")}>{fD(t.due)}</span> : <span style={{ color: c.textMuted }}>—</span>}</div>
-                    <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
-                    <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
-                    <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
-                    ))}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-      </div>
-
-      {/* Second row: Due This Week, In Progress, Upcoming Milestones */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 20 }}>
-        {/* Due This Week */}
-        <div style={card}>
-          <div style={{ ...sectionTitle, color: "#3f7186" }}>Due This Week ({d.dueThisWeek.length})</div>
-          {d.dueThisWeek.length === 0 ? (
-            <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div>
-          ) : (
-            <div style={{ borderRadius: 6, border: `1px solid ${c.border}`, overflow: "hidden" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", background: c.bgCardHover, borderBottom: `1px solid ${c.border}` }}>
-                <div style={thStyle}>Due</div><div style={thStyle}>Description</div><div style={thStyle}>Assignee</div><div style={thStyle}>Dependencies</div>
-              </div>
-              {d.dueThisWeek.map((t, i) => {
-                const depIds = parseDeps(t.deps);
-                const deps = depIds.map((id) => tasks.find((x) => x.id === id)).filter(Boolean);
-                return (
-                  <div key={i} onClick={() => onTaskClick && onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", borderBottom: i < d.dueThisWeek.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
-                    <div style={tdStyle}><span style={badge("#3f7186")}>{fD(t.due)}</span></div>
-                    <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
-                    <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
-                    <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
-                    ))}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* In Progress */}
-        <div style={card}>
-          <div style={{ ...sectionTitle, color: "#22c55e" }}>In Progress ({d.inProgress.length})</div>
-          {d.inProgress.length === 0 ? (
-            <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div>
-          ) : (
-            <div style={{ borderRadius: 6, border: `1px solid ${c.border}`, overflow: "hidden" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", background: c.bgCardHover, borderBottom: `1px solid ${c.border}` }}>
-                <div style={thStyle}>Due</div><div style={thStyle}>Description</div><div style={thStyle}>Assignee</div><div style={thStyle}>Dependencies</div>
-              </div>
-              {d.inProgress.map((t, i) => {
-                const depIds = parseDeps(t.deps);
-                const deps = depIds.map((id) => tasks.find((x) => x.id === id)).filter(Boolean);
-                return (
-                  <div key={i} onClick={() => onTaskClick && onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", borderBottom: i < d.inProgress.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
-                    <div style={tdStyle}>{t.due ? <span style={badge("#22c55e")}>{fD(t.due)}</span> : <span style={{ color: c.textMuted }}>—</span>}</div>
-                    <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
-                    <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
-                    <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
-                    ))}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Upcoming Milestones */}
-        <div style={card}>
-          <div style={{ ...sectionTitle, color: "#0ea5e9" }}>Upcoming Milestones ({milestones.length})</div>
-          {milestones.length === 0 ? (
-            <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>No upcoming milestones</div>
-          ) : (
-            <div style={{ borderRadius: 6, border: `1px solid ${c.border}`, overflow: "hidden" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", background: c.bgCardHover, borderBottom: `1px solid ${c.border}` }}>
-                <div style={thStyle}>Due</div><div style={thStyle}>Description</div><div style={thStyle}>Assignee</div><div style={thStyle}>Dependencies</div>
-              </div>
-              {milestones.map((t, i) => {
-                const depIds = parseDeps(t.deps);
-                const deps = depIds.map((id) => tasks.find((x) => x.id === id)).filter(Boolean);
-                return (
-                  <div key={i} onClick={() => onTaskClick && onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: "68px 1fr 80px 1fr", borderBottom: i < milestones.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
-                    <div style={tdStyle}><span style={badge("#0ea5e9")}>{fD(t.due)}</span></div>
-                    <div style={{ ...tdStyle, color: c.text, fontWeight: 500 }}>{t.title}</div>
-                    <div style={{ ...tdStyle, color: c.textMuted }}>{t.owner}</div>
-                    <div style={tdStyle}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                      <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick && onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
-                    ))}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
+        );
+      })()}
 
     </div>
   );

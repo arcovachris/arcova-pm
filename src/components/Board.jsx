@@ -20,6 +20,7 @@ import ProjectsView, { CreateProjectModal } from "./ProjectsView";
 import SettingsView from "./SettingsView";
 import ProofsView from "./proofing/ProofsView";
 import ProjectPage from "./ProjectPage";
+import SprintsView from "./SprintsView";
 import { ProofLinkContext } from "../lib/proofLinks.jsx";
 
 export default function Board({ user, onSignOut }) {
@@ -397,6 +398,7 @@ export default function Board({ user, onSignOut }) {
           {view === "updates" && <NotificationsView allTasks={projectTasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} projectId={activeProjectId} user={user} />}
           {view === "mystuff" && <MyStuffView user={user} tasks={allProjectTasks} personalTasks={personalTasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} projectId={null} onAddPersonalTask={(t) => { const newTask = { ...t, is_personal: true, project_id: activeProjectId || null }; save(newTask); }} />}
           {view === "workflows" && <WorkflowsView user={user} projects={projects} onProjectCreated={(p, newTasks) => { setProjects((prev) => [...prev, p]); setTasks((prev) => [...prev, ...newTasks]); openProject(p.id); setView("project"); }} userRole={userRole} />}
+          {view === "sprints" && <SprintsView projects={projects} tasks={tasks} onTaskClick={(t) => { if (t.project_id && t.project_id !== activeProjectId) openProject(t.project_id); setModal(t); }} onOpenProject={(id) => { openProject(id); setView("project"); }} />}
           {view === "projects" && <ProjectsView projects={projects} tasks={tasks} onOpenProject={(id) => { openProject(id); setView("project"); }} onProjectsUpdate={setProjects} userRole={userRole} />}
           {view === "project" && (activeProject
             ? <ProjectPage key={activeProject.id} project={activeProject} tasks={projectTasks} projects={projects} userRole={userRole} onProjectsUpdate={setProjects}

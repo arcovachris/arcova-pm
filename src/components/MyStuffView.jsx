@@ -89,6 +89,7 @@ export default function MyStuffView({ user, tasks, personalTasks = [], onTaskCli
   const [refDate, setRefDate] = useState(new Date());
   const [comments, setComments] = useState([]);
   const [showPersonalForm, setShowPersonalForm] = useState(false);
+  const [showClosed, setShowClosed] = useState(false);
   const [pTitle, setPTitle] = useState("");
   const [pDue, setPDue] = useState("");
 
@@ -359,159 +360,105 @@ Be concise, direct, and actionable. Reference specific task names and dates.`;
 
       </div>
 
-      {/* Task sections — HitList style */}
+      {/* One combined list: every task assigned to me across projects, plus personal tasks */}
       {(() => {
-        const thS = { padding: "6px 8px", fontSize: 9, fontWeight: 600, color: c.textMuted, textTransform: "uppercase", fontFamily: FONT };
-        const tdS = { padding: "8px 8px", fontSize: 11, fontFamily: FONT, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
-        const bdg = (color) => ({ fontSize: 10, fontWeight: 600, color, background: color + "15", padding: "2px 8px", borderRadius: 4, fontFamily: FONT, whiteSpace: "nowrap" });
-        const tbl = { borderRadius: 6, border: `1px solid ${c.border}`, overflow: "hidden" };
-        const hdr = (cols) => (
-          <div style={{ display: "grid", gridTemplateColumns: cols, background: c.bgCardHover, borderBottom: `1px solid ${c.border}` }}>
-            <div style={thS}>Due</div><div style={thS}>Description</div><div style={thS}>Assignee</div><div style={thS}>Dependencies</div>
-          </div>
-        );
-        const cols = "68px 1fr 80px 1fr";
-        const row = (t, i, arr, accentColor) => {
-          const depIds = parseDeps(t.deps);
-          const deps = depIds.map((id) => tasks.find((x) => x.id === id)).filter(Boolean);
-          return (
-            <div key={t.id} onClick={() => onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: cols, borderBottom: i < arr.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
-              <div style={tdS}>{t.due ? <span style={bdg(accentColor)}>{fD(t.due)}</span> : <span style={{ color: c.textMuted }}>—</span>}</div>
-              <div style={{ ...tdS, color: c.text, fontWeight: 500 }}>{t.title}</div>
-              <div style={{ ...tdS, color: c.textMuted }}>{t.owner}</div>
-              <div style={tdS}>{deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep, di) => (
-                <span key={di}>{di > 0 && ", "}<button onClick={(e) => { e.stopPropagation(); onTaskClick(dep); }} style={{ fontSize: 11, color: "#3f7186", background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0 }}>{dep.title}</button></span>
-              ))}</div>
-            </div>
-          );
+        const closed = (t) => ["Complete", "Canceled"].includes(t.status);
+        const all = [...myTasks, ...personalTasks];
+        const rows = all
+          .filter((t) => showClosed || !closed(t))
+          .sort((a, b) => {
+            const ao = a.due && !closed(a) && pD(a.due) < new Date() ? 0 : 1;
+            const bo = b.due && !closed(b) && pD(b.due) < new Date() ? 0 : 1;
+            return ao - bo || (a.due || "9999").localeCompare(b.due || "9999");
+          });
+        const closedCount = all.filter(closed).length;
+        const cols = "118px 76px minmax(200px, 2.2fr) 110px minmax(140px, 1.4fr)";
+        const thS = { padding: "8px 10px", fontSize: 10, fontWeight: 600, color: c.textMuted, textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: FONT };
+        const tdS = { padding: "10px 10px", fontSize: 12, fontFamily: FONT, minWidth: 0, display: "flex", alignItems: "center" };
+        const clip = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
+        const addPersonal = () => {
+          if (!pTitle.trim()) return;
+          onAddPersonalTask({ id: `p-${Date.now().toString(36)}`, title: pTitle.trim(), owner: myName, status: "Not Started", priority: "Normal", phase: "Unphased", start: new Date().toISOString().slice(0, 10), due: pDue || "", notes: "", created: new Date().toISOString().slice(0, 10), deps: "" });
+          setPTitle(""); setPDue(""); setShowPersonalForm(false);
         };
         return (
           <>
-            {/* Row 1: Overdue + Blocked */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
-              <div style={card}>
-                <div style={{ ...sectionTitle, color: "#ef4444" }}>Overdue ({myOverdue.length})</div>
-                {myOverdue.length === 0 ? <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div> : (
-                  <div style={tbl}>{hdr(cols)}{myOverdue.map((t, i) => row(t, i, myOverdue, "#ef4444"))}</div>
-                )}
-              </div>
-              <div style={card}>
-                <div style={{ ...sectionTitle, color: "#f97316" }}>Blocked ({myBlocked.length})</div>
-                {myBlocked.length === 0 ? <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div> : (
-                  <div style={tbl}>{hdr(cols)}{myBlocked.map((t, i) => row(t, i, myBlocked, "#f97316"))}</div>
-                )}
-              </div>
-            </div>
-
-            {/* Row 2: Due This Week + In Progress + Upcoming Milestones */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 16 }}>
-              <div style={card}>
-                <div style={{ ...sectionTitle, color: "#3f7186" }}>Due This Week ({myDueThisWeek.length})</div>
-                {myDueThisWeek.length === 0 ? <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div> : (
-                  <div style={tbl}>{hdr(cols)}{myDueThisWeek.map((t, i) => row(t, i, myDueThisWeek, "#3f7186"))}</div>
-                )}
-              </div>
-              <div style={card}>
-                <div style={{ ...sectionTitle, color: "#22c55e" }}>In Progress ({myInProgress.length})</div>
-                {myInProgress.length === 0 ? <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div> : (
-                  <div style={tbl}>{hdr(cols)}{myInProgress.map((t, i) => row(t, i, myInProgress, "#22c55e"))}</div>
-                )}
-              </div>
-              <div style={card}>
-                <div style={{ ...sectionTitle, color: "#0ea5e9" }}>Upcoming Milestones ({myMilestones.length})</div>
-                {myMilestones.length === 0 ? <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>None</div> : (
-                  <div style={tbl}>{hdr(cols)}{myMilestones.map((t, i) => row(t, i, myMilestones, "#0ea5e9"))}</div>
-                )}
-              </div>
-            </div>
-
-            {/* Row 3: Recent Messages + Personal Tasks side by side */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-              {/* Recent Messages */}
-              <div style={card}>
-                <div style={sectionTitle}>Recent Messages ({relevantComments.length})</div>
-                {relevantComments.length === 0 ? (
-                  <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>No recent messages</div>
-                ) : (
-                  <div style={tbl}>
-                    <div style={{ display: "grid", gridTemplateColumns: "54px 70px 1fr 80px", background: c.bgCardHover, borderBottom: `1px solid ${c.border}` }}>
-                      <div style={thS}>Date</div><div style={thS}>Author</div><div style={thS}>Comment</div><div style={thS}></div>
-                    </div>
-                    {relevantComments.slice(0, 8).map((cm, i) => {
-                      const task = taskMap[cm.task_id];
-                      return (
-                        <div key={cm.id} style={{ display: "grid", gridTemplateColumns: "54px 70px 1fr 80px", borderBottom: i < Math.min(relevantComments.length, 8) - 1 ? `1px solid ${c.borderSubtle}` : "none", alignItems: "center" }}>
-                          <div style={{ ...tdS, color: c.textMuted, fontSize: 10 }}>{timeAgo(cm.created_at)}</div>
-                          <div style={{ ...tdS, fontWeight: 600, color: c.text, fontSize: 10 }}>{cm.author}</div>
-                          <div style={{ ...tdS, color: c.textSecondary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><RenderBody text={cm.body} /></div>
-                          <div style={tdS}>
-                            {task && (
-                              <button onClick={() => onTaskClick(task)} style={{ fontSize: 10, fontWeight: 600, color: c.accentBlue, background: "none", border: `1px solid ${c.border}`, borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontFamily: FONT, whiteSpace: "nowrap" }}
-                                onMouseEnter={(e) => { e.currentTarget.style.borderColor = c.accentBlue; e.currentTarget.style.background = c.bgCardHover; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.borderColor = c.border; e.currentTarget.style.background = "none"; }}>
-                                View
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Personal Tasks */}
-              <div style={card}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                  <div style={{ ...sectionTitle, color: "#6366f1", marginBottom: 0 }}>Personal Tasks ({personalTasks.length})</div>
-                  <button onClick={() => setShowPersonalForm((p) => !p)}
-                    style={{ fontSize: 11, fontWeight: 600, color: "#6366f1", background: "none", border: "none", cursor: "pointer", fontFamily: FONT }}>
-                    {showPersonalForm ? "Cancel" : "+ Add"}
+            <div style={{ ...card, marginBottom: 16, padding: 0 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "14px 16px 10px" }}>
+                <div style={{ ...sectionTitle, marginBottom: 0, color: c.text }}>My tasks ({rows.length})</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                  {closedCount > 0 && (
+                    <button onClick={() => setShowClosed((v) => !v)} style={{ fontSize: 11, fontWeight: 600, color: c.textSecondary, background: "none", border: "none", cursor: "pointer", fontFamily: FONT }}>
+                      {showClosed ? "Hide completed" : `Show completed (${closedCount})`}
+                    </button>
+                  )}
+                  <button onClick={() => setShowPersonalForm((v) => !v)} style={{ fontSize: 11, fontWeight: 600, color: c.accent, background: "none", border: "none", cursor: "pointer", fontFamily: FONT }}>
+                    {showPersonalForm ? "Cancel" : "+ Add personal task"}
                   </button>
                 </div>
-                {showPersonalForm && (
-                  <div style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "flex-end" }}>
-                    <div style={{ flex: 1 }}>
-                      <input value={pTitle} onChange={(e) => setPTitle(e.target.value)} placeholder="Task title..."
-                        style={{ width: "100%", padding: "8px 10px", border: `1px solid ${c.border}`, borderRadius: 6, fontSize: 12, fontFamily: FONT, boxSizing: "border-box" }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && pTitle.trim()) {
-                            onAddPersonalTask({ id: `p-${Date.now().toString(36)}`, title: pTitle.trim(), owner: myName, status: "Not Started", priority: "Normal", phase: "Unphased", start: new Date().toISOString().slice(0, 10), due: pDue || "", notes: "", created: new Date().toISOString().slice(0, 10), deps: "" });
-                            setPTitle(""); setPDue(""); setShowPersonalForm(false);
-                          }
-                        }} />
-                    </div>
-                    <input type="date" value={pDue} onChange={(e) => setPDue(e.target.value)}
-                      style={{ padding: "8px 8px", border: `1px solid ${c.border}`, borderRadius: 6, fontSize: 12, fontFamily: FONT }} />
-                    <button onClick={() => {
-                      if (!pTitle.trim()) return;
-                      onAddPersonalTask({ id: `p-${Date.now().toString(36)}`, title: pTitle.trim(), owner: myName, status: "Not Started", priority: "Normal", phase: "Unphased", start: new Date().toISOString().slice(0, 10), due: pDue || "", notes: "", created: new Date().toISOString().slice(0, 10), deps: "" });
-                      setPTitle(""); setPDue(""); setShowPersonalForm(false);
-                    }}
-                      style={{ padding: "8px 14px", borderRadius: 6, border: "none", background: pTitle.trim() ? c.accent : c.border, color: "#fff", fontSize: 12, fontWeight: 600, cursor: pTitle.trim() ? "pointer" : "not-allowed", fontFamily: FONT, whiteSpace: "nowrap" }}>
-                      Add
-                    </button>
-                  </div>
-                )}
-                {personalTasks.length === 0 && !showPersonalForm ? (
-                  <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>No personal tasks</div>
-                ) : personalTasks.length > 0 && (
-                  <div style={tbl}>
-                    <div style={{ display: "grid", gridTemplateColumns: "68px 1fr 70px", background: c.bgCardHover, borderBottom: `1px solid ${c.border}` }}>
-                      <div style={thS}>Due</div><div style={thS}>Description</div><div style={thS}>Status</div>
-                    </div>
-                    {personalTasks.map((t, i) => (
-                      <div key={t.id} onClick={() => onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: "68px 1fr 70px", borderBottom: i < personalTasks.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
-                        <div style={tdS}>{t.due ? <span style={bdg("#6366f1")}>{fD(t.due)}</span> : <span style={{ color: c.textMuted }}>—</span>}</div>
-                        <div style={{ ...tdS, color: c.text, fontWeight: 500 }}>{t.title}</div>
-                        <div style={tdS}><span style={{ fontSize: 10, fontWeight: 500, color: (STATUS_COLORS[t.status] || {}).text || c.textMuted, background: (STATUS_COLORS[t.status] || {}).bg || c.badgeBg, padding: "2px 6px", borderRadius: 4 }}>{t.status}</span></div>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
+
+              {showPersonalForm && (
+                <div style={{ display: "flex", gap: 8, padding: "0 16px 12px", alignItems: "center" }}>
+                  <input value={pTitle} onChange={(e) => setPTitle(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addPersonal(); }} placeholder="Task title..."
+                    style={{ flex: 1, padding: "8px 10px", border: `1px solid ${c.border}`, borderRadius: 6, fontSize: 12, fontFamily: FONT, boxSizing: "border-box", background: c.bgInput, color: c.text }} />
+                  <input type="date" value={pDue} onChange={(e) => setPDue(e.target.value)} style={{ padding: "8px", border: `1px solid ${c.border}`, borderRadius: 6, fontSize: 12, fontFamily: FONT, background: c.bgInput, color: c.text }} />
+                  <button onClick={addPersonal} style={{ padding: "8px 14px", borderRadius: 6, border: "none", background: pTitle.trim() ? c.accent : c.border, color: "#fff", fontSize: 12, fontWeight: 600, cursor: pTitle.trim() ? "pointer" : "not-allowed", fontFamily: FONT }}>Add</button>
+                </div>
+              )}
+
+              <div style={{ overflowX: "auto" }}>
+                <div style={{ minWidth: 760 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: cols, background: c.bgCardHover, borderTop: `1px solid ${c.border}`, borderBottom: `1px solid ${c.border}` }}>
+                    <div style={thS}>Status</div><div style={thS}>Due</div><div style={thS}>Description</div><div style={thS}>Assignee</div><div style={thS}>Dependencies</div>
+                  </div>
+                  {rows.length === 0 && <div style={{ padding: "18px 16px", fontSize: 12.5, color: c.textMuted, fontFamily: FONT }}>Nothing assigned to you right now.</div>}
+                  {rows.map((t, i) => {
+                    const st = STATUS_COLORS[t.status] || {};
+                    const overdue = t.due && !closed(t) && pD(t.due) < new Date();
+                    const deps = parseDeps(t.deps).map((id) => tasks.find((x) => x.id === id)).filter(Boolean);
+                    const waiting = deps.some((d) => !closed(d));
+                    return (
+                      <div key={t.id} onClick={() => onTaskClick(t)} style={{ display: "grid", gridTemplateColumns: cols, alignItems: "center", borderBottom: i < rows.length - 1 ? `1px solid ${c.borderSubtle}` : "none", cursor: "pointer" }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = c.bgCardHover)} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
+                        <div style={tdS}><span style={{ fontSize: 11, fontWeight: 600, color: st.text || c.textMuted, background: st.bg || c.badgeBg, padding: "3px 9px", borderRadius: 999, whiteSpace: "nowrap" }}>{t.status}</span></div>
+                        <div style={{ ...tdS, color: overdue ? "#ef4444" : c.textSecondary, fontWeight: overdue ? 600 : 400, whiteSpace: "nowrap" }}>{t.due ? fD(t.due) : "—"}</div>
+                        <div style={{ ...tdS, flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: 2 }}>
+                          <div style={{ ...clip, maxWidth: "100%", color: c.text, fontWeight: 600, textDecoration: t.status === "Complete" ? "line-through" : "none" }}>{t.title}{t.is_personal && <span style={{ marginLeft: 8, fontSize: 10, fontWeight: 600, color: c.textMuted }}>Personal</span>}</div>
+                          {t.notes && <div style={{ ...clip, maxWidth: "100%", fontSize: 11.5, color: c.textMuted }}>{t.notes}</div>}
+                        </div>
+                        <div style={{ ...tdS, ...clip, color: c.textSecondary }}>{t.owner}</div>
+                        <div style={{ ...tdS, flexWrap: "wrap", gap: "2px 6px" }}>
+                          {deps.length === 0 ? <span style={{ color: c.textMuted }}>—</span> : deps.map((dep) => (
+                            <button key={dep.id} onClick={(e) => { e.stopPropagation(); onTaskClick(dep); }} style={{ fontSize: 11.5, color: closed(dep) ? c.textMuted : waiting ? "#b4382f" : c.accentBlue, background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 600, padding: 0, textDecoration: closed(dep) ? "line-through" : "none" }}>{dep.title}</button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div style={card}>
+              <div style={sectionTitle}>Recent Messages ({relevantComments.length})</div>
+              {relevantComments.length === 0 ? (
+                <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT }}>No recent messages</div>
+              ) : (
+                <div style={{ borderRadius: 6, border: `1px solid ${c.border}`, overflow: "hidden" }}>
+                  {relevantComments.slice(0, 8).map((cm, i, arr) => {
+                    const task = taskMap[cm.task_id];
+                    return (
+                      <div key={cm.id} style={{ display: "grid", gridTemplateColumns: "70px 120px 1fr 70px", alignItems: "center", borderBottom: i < arr.length - 1 ? `1px solid ${c.borderSubtle}` : "none" }}>
+                        <div style={{ ...tdS, color: c.textMuted, fontSize: 11 }}>{timeAgo(cm.created_at)}</div>
+                        <div style={{ ...tdS, fontWeight: 600, color: c.text, fontSize: 11.5 }}>{cm.author}</div>
+                        <div style={{ ...tdS, ...clip, color: c.textSecondary, display: "block" }}><RenderBody text={cm.body} /></div>
+                        <div style={tdS}>{task && <button onClick={() => onTaskClick(task)} style={{ fontSize: 11, fontWeight: 600, color: c.accentBlue, background: "none", border: `1px solid ${c.border}`, borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontFamily: FONT }}>View</button>}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </>
         );

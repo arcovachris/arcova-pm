@@ -44,3 +44,16 @@ create index if not exists workflow_templates_ticket_type_idx on public.workflow
 -- Project overview: why the project exists and what it delivers.
 alter table public.projects add column if not exists purpose text;
 alter table public.projects add column if not exists deliverable text;
+
+-- Two-week sprints. Each goal in `goals` is {id, text, project_id}; tasks fall into a sprint by due date.
+create table if not exists public.sprints (
+  id text primary key,
+  name text not null,
+  start_date date not null,
+  end_date date not null,
+  goals jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+alter table public.sprints enable row level security;
+create policy "sprints readable by signed-in users" on public.sprints for select to authenticated using (true);
+create policy "sprints writable by signed-in users" on public.sprints for all to authenticated using (true) with check (true);

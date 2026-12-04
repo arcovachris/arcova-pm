@@ -119,6 +119,33 @@ export function buildSeed() {
 
   const project_members = [];
 
+  // Two-week sprints (Monday to Sunday). Each goal points at a bigger project; projects recur across sprints.
+  const monday = new Date();
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const sprintDate = (off) => { const d = new Date(monday); d.setDate(d.getDate() + off); return d.toISOString().slice(0, 10); };
+  const goal = (id, text, project_id) => ({ id, text, project_id });
+  const sprint = (n, off, goals) => ({ id: `sp-${n}`, name: `Sprint ${n}`, start_date: sprintDate(off), end_date: sprintDate(off + 13), goals, created_at: iso(off - 5) });
+  const sprints = [
+    sprint(22, -14, [
+      goal("g-1", "Kick off Harper & Co onboarding and get the folder and materials moving", "proj-onb-1"),
+      goal("g-2", "Pick the three webinar topics and confirm speakers", "proj-q1"),
+      goal("g-3", "Define the blog topic and finish the first draft", "proj-blog"),
+    ]),
+    sprint(23, 0, [
+      goal("g-4", "Get the Harper & Co personalized brochure approved and sent", "proj-pers-1"),
+      goal("g-5", "Publish the How to Create a Blog post", "proj-blog"),
+      goal("g-6", "Lock webinar dates and open registration", "proj-q1"),
+      goal("g-7", "Finish the Linden Wealth folder and onboarding materials", "proj-onb-2"),
+    ]),
+    sprint(24, 14, [
+      goal("g-8", "Take Linden Wealth through the onboarding call", "proj-onb-2"),
+      goal("g-9", "Run the speaker dry-run and send webinar invitations", "proj-q1"),
+    ]),
+    sprint(25, 28, [
+      goal("g-10", "Deliver the first partner webinar and send follow-up", "proj-q1"),
+    ]),
+  ];
+
   const workflow_templates = [
     { id: "wf-advisor-onboarding", ...ADVISOR_ONBOARDING, created_at: iso(-45) },
     { id: "wf-advisor-personalized", ...ADVISOR_PERSONALIZED, created_at: iso(-10) },
@@ -139,5 +166,5 @@ export function buildSeed() {
     },
   ];
 
-  return { team_members, projects, tasks, comments, notifications, project_access, project_members, workflow_templates, meeting_logs: [] };
+  return { team_members, projects, tasks, sprints, comments, notifications, project_access, project_members, workflow_templates, meeting_logs: [] };
 }

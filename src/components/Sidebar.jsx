@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { id: "mystuff", label: "My Stuff", icon: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 3a4 4 0 110 8 4 4 0 010-8z" },
   { id: "hitlist", label: "Hit List", icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" },
   { id: "board", label: "Board", icon: "M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" },
+  { id: "sprints", label: "Sprints", icon: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zm4 10l2 2 4-4" },
   { id: "projects", label: "Projects", icon: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" },
   { id: "workflows", label: "Workflows", icon: "M6 3v6m0 0a3 3 0 100 6 3 3 0 000-6zm0 6v3a3 3 0 003 3h3m6-3a3 3 0 100 6 3 3 0 000-6zm0-6V9a3 3 0 00-3-3h-3" },
   { id: "proofs", label: "Proofs", icon: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M9 15l2 2 4-4" },
@@ -13,7 +14,7 @@ const NAV_ITEMS = [
 ];
 
 const SECTIONS = [
-  { label: "Work", ids: ["mystuff", "hitlist", "board"] },
+  { label: "Work", ids: ["mystuff", "hitlist", "sprints", "board"] },
   { label: "Manage", ids: ["projects", "workflows", "proofs", "updates"] },
 ];
 
