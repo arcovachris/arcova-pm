@@ -10,12 +10,13 @@ const NAV_ITEMS = [
   { id: "projects", label: "Projects", icon: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" },
   { id: "workflows", label: "Workflows", icon: "M6 3v6m0 0a3 3 0 100 6 3 3 0 000-6zm0 6v3a3 3 0 003 3h3m6-3a3 3 0 100 6 3 3 0 000-6zm0-6V9a3 3 0 00-3-3h-3" },
   { id: "proofs", label: "Proofs", icon: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M9 15l2 2 4-4" },
+  { id: "intake", label: "Intake Forms", icon: "M9 3h6a1 1 0 011 1v1h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2V4a1 1 0 011-1zM8 11h8M8 15h5" },
   { id: "updates", label: "Notifications", icon: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" },
 ];
 
 const SECTIONS = [
   { label: "Work", ids: ["mystuff", "hitlist", "sprints", "board"] },
-  { label: "Manage", ids: ["projects", "workflows", "proofs", "updates"] },
+  { label: "Manage", ids: ["projects", "workflows", "proofs", "intake", "updates"] },
 ];
 
 const GET_STARTED_ICON = "M12 2a10 10 0 100 20 10 10 0 000-20zm-2 6l6 4-6 4V8z";
