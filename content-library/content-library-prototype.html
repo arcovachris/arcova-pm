@@ -1,0 +1,1139 @@
+<title>Farther Content Library</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Marketing HQ shell. Fixed top bar, Canto-style library tree on the left, scrolling canvas, asset drawer on the right. */
+:root{
+  /* light palette sampled from Marketing HQ */
+  --bg:#F7F4EF; --surface:#FFFFFF; --surface-2:#FAF8F4; --sunken:#F0EBE4;
+  --line:#EAE3D9; --line-strong:#DDD4C8; --rule:#E9D6C8;
+  --ink:#1F2326; --ink-2:#4F5559; --ink-3:#8A8E91;
+  --accent:#2D5466; --accent-hover:#24475A; --accent-ink:#FFFFFF; --accent-soft:#E3EBEE; --link:#2A7386;
+  --ok:#3F7652; --ok-soft:#DEEBE0; --warn:#9A6417; --warn-soft:#F5E8D3; --bad:#A1402E; --bad-soft:#F3DFD9; --info:#3F5F86; --info-soft:#E3E9F2;
+  --t1:#2B5162; --t2:#BFA67C; --t3:#7F9A8C; --t4:#B07C5E; --t5:#56697A; --t6:#3D3A36;
+  --on-tone:#FFFFFF; --stone:#ECE6DC; --paper:#FFFFFF; --paper-ink:#1E2427; --paper-line:#E4DED4;
+  --chip-bg:rgba(255,255,255,.92);
+  --shadow:0 1px 2px rgba(30,36,39,.05),0 6px 18px rgba(30,36,39,.06);
+  --shadow-lg:0 10px 40px rgba(30,36,39,.18);
+  --scrim:rgba(20,24,26,.32);
+  --f-display:"Newsreader","Iowan Old Style",Georgia,serif;
+  --f-body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131719; --surface:#1A1F22; --surface-2:#1E2427; --sunken:#171B1D;
+  --line:#2A3135; --line-strong:#3A4246; --rule:#3A3530;
+  --ink:#ECE7DF; --ink-2:#A8AEB1; --ink-3:#7C8387;
+  --accent:#86B6C7; --accent-hover:#9CC5D3; --accent-ink:#0E1416; --accent-soft:#1E313A; --link:#8FC5D5;
+  --ok:#86C59C; --ok-soft:#1C2E23; --warn:#E0AE63; --warn-soft:#33281A; --bad:#E5917F; --bad-soft:#3A221D; --info:#9DB6D8; --info-soft:#1F2A3A;
+  --t1:#28495A; --t2:#8C7A5C; --t3:#566D61; --t4:#7F5A45; --t5:#425261; --t6:#2C2A27;
+  --on-tone:#F4F1EC; --stone:#22282B; --paper:#2A3034; --paper-ink:#ECE7DF; --paper-line:#3A4246;
+  --chip-bg:rgba(26,31,34,.92);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.5);
+  --scrim:rgba(0,0,0,.5);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#131719; --surface:#1A1F22; --surface-2:#1E2427; --sunken:#171B1D;
+  --line:#2A3135; --line-strong:#3A4246; --rule:#3A3530;
+  --ink:#ECE7DF; --ink-2:#A8AEB1; --ink-3:#7C8387;
+  --accent:#86B6C7; --accent-hover:#9CC5D3; --accent-ink:#0E1416; --accent-soft:#1E313A; --link:#8FC5D5;
+  --ok:#86C59C; --ok-soft:#1C2E23; --warn:#E0AE63; --warn-soft:#33281A; --bad:#E5917F; --bad-soft:#3A221D; --info:#9DB6D8; --info-soft:#1F2A3A;
+  --t1:#28495A; --t2:#8C7A5C; --t3:#566D61; --t4:#7F5A45; --t5:#425261; --t6:#2C2A27;
+  --on-tone:#F4F1EC; --stone:#22282B; --paper:#2A3034; --paper-ink:#ECE7DF; --paper-line:#3A4246;
+  --chip-bg:rgba(26,31,34,.92);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.5);
+  --scrim:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.ic{flex:none;display:block}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.top{height:72px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--rule);background:var(--bg);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:relative;z-index:30}
+.menu-btn{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line-strong);place-items:center;background:var(--surface)}
+.brand{display:flex;align-items:center;gap:16px;flex:none}
+.logo-ph{display:flex;flex-direction:column;align-items:flex-start;border:1.5px dashed var(--line-strong);border-radius:8px;padding:3px 12px 4px;line-height:1}
+.logo-ph b{font-family:var(--f-body);font-weight:600;font-size:28px;color:var(--accent);letter-spacing:-.01em}
+.logo-ph small{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+.product{border-left:1px solid var(--line-strong);padding-left:16px;font-size:13px;letter-spacing:.24em;text-transform:uppercase;font-weight:500;white-space:nowrap}
+.search{flex:1;min-width:0;max-width:620px;margin-left:auto;position:relative}
+.search .ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--ink-2)}
+.search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);padding:0 40px 0 46px;font-size:15px}
+.search input::placeholder{color:var(--ink-3)}
+.search .clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--ink-3);padding:4px}
+.viewas{display:flex;background:var(--sunken);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.viewas button{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.viewas button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:276px minmax(0,1fr);height:calc(100% - 72px)}
+.side{overflow-y:auto;border-right:1px solid var(--line);padding:18px 14px 48px max(14px,env(safe-area-inset-left,0px));background:var(--bg)}
+.side::-webkit-scrollbar{width:6px}.theme-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.theme-btn:hover{color:var(--ink)}
+.side::-webkit-scrollbar-thumb{background:var(--rule);border-radius:6px}
+.nav-sec{margin-top:22px}
+.nav-h{width:100%;display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
+.nav-h .ic{transform:rotate(90deg);transition:transform .15s;color:var(--ink-3)}
+.nav-sec.closed .nav-h .ic{transform:rotate(0)}
+.nav-sec.closed .nav-list{display:none}
+.nav-list{display:flex;flex-direction:column;gap:2px}
+.nav-a{width:100%;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;border:1px solid transparent;font-size:15px;text-align:left;color:var(--ink)}
+.nav-a:hover{background:var(--surface-2)}
+.nav-a.on{background:var(--surface);border-color:var(--line-strong);box-shadow:var(--shadow)}
+.nav-a .ic{color:var(--ink-2)}
+.nav-a.on .ic{color:var(--accent)}
+.nav-a .tw{margin-left:-6px;margin-right:-6px;transition:transform .15s;color:var(--ink-3)}
+.nav-a .tw.open{transform:rotate(90deg)}
+.nav-a.sub{padding:6px 12px 6px 52px;font-size:14px;color:var(--ink-2)}
+.nav-a.sub.on{color:var(--ink)}
+.nav-a .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.badge{font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.nav-note{font-size:12px;color:var(--ink-3);padding:4px 12px 0}
+.nav-scrim{display:none}
+
+.main{overflow-y:auto;padding:26px max(16px,env(safe-area-inset-right,0px)) 80px 40px;min-width:0}
+.wrap{max-width:1240px}
+.proto{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);border:1px dashed var(--line-strong);border-radius:999px;padding:4px 12px;margin-bottom:22px}
+.proto i{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+
+/* ---------- headings ---------- */
+.eyebrow{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-2);font-weight:500;margin:0}
+.display{font-family:var(--f-display);font-weight:400;font-size:clamp(36px,5vw,56px);line-height:1.05;letter-spacing:-.015em;margin:10px 0 8px;text-wrap:balance}
+.h1s{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,3.6vw,42px);line-height:1.1;letter-spacing:-.01em;margin:8px 0 6px;text-wrap:balance}
+.greet{font-family:var(--f-display);font-style:italic;font-size:26px;color:var(--ink-2);margin:0}
+.lede{font-size:18px;margin:6px 0 0;max-width:65ch;color:var(--ink)}
+.today{margin:18px 0 0;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--ink-2)}
+.today span{letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink-3)}
+.page-head{padding-bottom:26px;border-bottom:1px solid var(--rule);margin-bottom:28px}
+.sec{margin-top:40px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
+.sec-h h2{font-family:var(--f-display);font-weight:400;font-size:28px;margin:0;letter-spacing:-.01em}
+.sec-h p{margin:2px 0 0;color:var(--ink-2);font-size:14px}
+.lnk{color:var(--link);font-weight:500;font-size:14px;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
+.crumbs button{color:var(--link)}
+
+/* ---------- buttons, chips, pills ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);font-weight:500;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.icon{width:40px;padding:0;justify-content:center}
+.btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.on{color:var(--accent);border-color:var(--accent)}
+.btn.fav-on{color:var(--bad);border-color:var(--bad)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;background:var(--sunken);color:var(--ink-2);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-draft{background:var(--sunken);color:var(--ink-2)}
+.st-in-review{background:var(--info-soft);color:var(--info)}
+.st-in-compliance{background:var(--warn-soft);color:var(--warn)}
+.st-approved{background:var(--accent-soft);color:var(--accent)}
+.st-published{background:var(--ok-soft);color:var(--ok)}
+.st-expiring{background:var(--warn-soft);color:var(--warn)}
+.st-expired{background:var(--bad-soft);color:var(--bad)}
+.st-retired{background:var(--sunken);color:var(--ink-3)}
+.st-changes-requested{background:var(--bad-soft);color:var(--bad)}
+.st-submitted{background:var(--info-soft);color:var(--info)}
+.st-in-progress{background:var(--accent-soft);color:var(--accent)}
+.st-delivered{background:var(--ok-soft);color:var(--ok)}
+.st-approved-for-personal-use{background:var(--ok-soft);color:var(--ok)}
+
+/* ---------- toolbar (filters + sort) ---------- */
+.toolbar{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:22px}
+.tb-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tb-label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);font-weight:600;margin-right:4px;display:flex;align-items:center;gap:6px}
+.fsel{position:relative;display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-2);height:36px;padding:0 6px 0 14px;gap:6px;font-size:13px}
+.fsel span{color:var(--ink-3)}
+.fsel select{border:0;background:transparent;font-weight:500;font-size:13px;padding-right:6px;max-width:170px;cursor:pointer}
+.fsel.set{border-color:var(--accent);background:var(--accent-soft)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.toggle input{accent-color:var(--accent);width:16px;height:16px}
+.tb-end{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.count{font-size:14px;color:var(--ink-2);margin:0}
+.count strong{color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.seg button{width:36px;height:34px;display:grid;place-items:center;color:var(--ink-3)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.clearf{font-size:13px;color:var(--link);font-weight:500}
+.fwrap{position:relative}
+.fpill{display:flex;align-items:stretch;height:38px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-2);overflow:hidden;transition:border-color .15s,background .15s}
+.fpill:hover{border-color:var(--ink-3)}
+.fp-main{display:flex;align-items:center;gap:7px;padding:0 12px 0 16px;font-size:13.5px;font-weight:500;color:var(--ink);white-space:nowrap;max-width:260px}
+.fp-main .ic{color:var(--ink-3)}
+.fp-k{color:var(--ink-3);font-weight:400}
+.fp-v{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fp-chev{display:grid;transform:rotate(90deg);transition:transform .15s}
+.fpill.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--surface)}
+.fpill.open .fp-chev{transform:rotate(-90deg)}
+.fpill.set{background:var(--accent);border-color:var(--accent)}
+.fpill.set .fp-main,.fpill.set .fp-k,.fpill.set .ic{color:var(--accent-ink)}
+.fpill.set .fp-k{opacity:.75}
+.fpill.set.open{box-shadow:0 0 0 2px var(--accent-soft)}
+.more{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent-ink) 22%,transparent)}
+.fp-x{display:grid;place-items:center;width:34px;color:var(--accent-ink);border-left:1px solid color-mix(in srgb,var(--accent-ink) 28%,transparent)}
+.fp-x:hover{background:var(--accent-hover)}
+.fcount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
+.fpop{position:absolute;top:calc(100% + 8px);left:0;z-index:25;width:min(340px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:18px 16px 12px}
+.fpop-h{display:flex;align-items:center;gap:10px;padding:0 4px}
+.fpop-h b{font-size:17px;font-weight:600}
+.fp-close{margin-left:auto;color:var(--ink-2);padding:2px}
+.fp-close:hover{color:var(--ink)}
+.fpop-tools{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding:0 4px;font-size:13.5px;color:var(--ink-3)}
+.fpop-tools button{color:var(--link);font-weight:500}
+.fpop-tools button:hover{text-decoration:underline}
+.fsearch{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:32px;border:1px solid var(--line-strong);border-radius:8px;padding:0 10px;background:var(--surface-2);margin-left:6px;color:var(--ink-3)}
+.fsearch input{border:0;background:transparent;min-width:0;width:100%;font-size:13.5px;color:var(--ink)}
+.fsearch input:focus{outline:none}
+.fsearch:focus-within{border-color:var(--accent)}
+.fopts{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto}
+.fopt{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:8px;cursor:pointer;font-size:14.5px}
+.fopt:hover{background:var(--surface-2)}
+.fopt input{width:18px;height:18px;accent-color:var(--accent);margin:0;flex:none;cursor:pointer}
+.fopt.on .fo-n{font-weight:600}
+.fo-n{flex:1;min-width:0}
+.fc{color:var(--ink-3);font-size:13px;font-variant-numeric:tabular-nums}
+.fopt.zero{color:var(--ink-3);cursor:default}
+.fopt.zero:hover{background:none}
+.fpop-foot{margin:8px 0 0;padding:10px 6px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:22px}
+.grid.four{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--shadow)}
+.card.is-sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.thumb{position:relative;aspect-ratio:4/3;container-type:inline-size;background:var(--stone);overflow:hidden;max-width:100%}
+.chk,.fav{position:absolute;top:10px;width:30px;height:30px;border-radius:8px;background:var(--chip-bg);display:grid;place-items:center;color:var(--ink-2);opacity:0;transition:opacity .15s;box-shadow:var(--shadow)}
+.chk{left:10px}.fav{right:10px}
+.card:hover .chk,.card:hover .fav,.card:focus-within .chk,.card:focus-within .fav,.chk[aria-pressed="true"],.fav[aria-pressed="true"]{opacity:1}
+.chk[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.fav[aria-pressed="true"]{color:var(--bad)}
+.fav[aria-pressed="true"] path{fill:currentColor}
+.on-thumb{position:absolute;left:10px;bottom:10px;box-shadow:var(--shadow)}
+.card .on-thumb{left:auto;right:10px}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb h3{font-size:15px;font-weight:600;line-height:1.35;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--ink-2);margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.dl-count{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:4px;margin-left:auto}
+
+/* ---------- generated thumbnails ---------- */
+.t1{--tone:var(--t1)}.t2{--tone:var(--t2)}.t3{--tone:var(--t3)}.t4{--tone:var(--t4)}.t5{--tone:var(--t5)}.t6{--tone:var(--t6)}
+.tn{background:var(--tone);color:var(--on-tone)}
+.th{position:absolute;inset:0;display:grid;place-items:center}
+.th.full{place-items:stretch}
+.s-eb{font-size:3.1cqw;letter-spacing:.18em;text-transform:uppercase;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide{width:84%;aspect-ratio:16/9;border-radius:1.4cqw;padding:5cqw 5.5cqw;display:flex;flex-direction:column;gap:2.4cqw;box-shadow:0 2cqw 5cqw rgba(0,0,0,.18)}
+.s-ti{font-family:var(--f-display);font-size:7.2cqw;line-height:1.08;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s-ft{margin-top:auto;display:flex;align-items:center;gap:2cqw;font-size:2.8cqw;opacity:.8}
+.s-ft i{width:8cqw;height:.6cqw;background:currentColor;border-radius:1cqw}
+.page{height:84%;aspect-ratio:8.5/11;background:var(--paper);border-radius:1cqw;overflow:hidden;box-shadow:0 2cqw 5cqw rgba(0,0,0,.14);display:flex;flex-direction:column}
+.p-band{height:24%;padding:3cqw 3.4cqw;display:flex;align-items:flex-end}
+.p-band .s-eb{font-size:2.4cqw}
+.p-body{padding:3.4cqw;display:flex;flex-direction:column;gap:1.8cqw;color:var(--paper-ink)}
+.p-ti{font-family:var(--f-display);font-size:4.6cqw;line-height:1.1;margin-bottom:1cqw;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ln{display:block;height:1.1cqw;border-radius:1cqw;background:var(--paper-line)}
+.ck{display:flex;align-items:center;gap:1.6cqw}
+.ck b{width:2.6cqw;height:2.6cqw;border:.4cqw solid var(--tone);border-radius:.6cqw;flex:none}
+.ck .ln{flex:1}
+.web{width:84%;aspect-ratio:4/3.1;background:var(--paper);border-radius:1.4cqw;overflow:hidden;box-shadow:0 2cqw 5cqw rgba(0,0,0,.14);display:flex;flex-direction:column}
+.w-bar{display:flex;align-items:center;gap:1.2cqw;padding:1.8cqw 2.4cqw;border-bottom:1px solid var(--paper-line);color:var(--ink-3);font-size:2.6cqw}
+.w-bar i{width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--paper-line)}
+.w-bar span{margin-left:2cqw}
+.w-hero{height:26%}
+.w-body{padding:3cqw;display:flex;flex-direction:column;gap:1.8cqw;color:var(--paper-ink)}
+.w-ti{font-family:var(--f-display);font-size:4.6cqw;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mail{width:80%;background:var(--paper);border-radius:1.6cqw;box-shadow:0 2cqw 5cqw rgba(0,0,0,.14);padding:4cqw;display:flex;flex-direction:column;gap:2cqw;color:var(--paper-ink)}
+.m-h{display:flex;align-items:center;gap:2.4cqw}
+.m-av{width:6cqw;height:6cqw;border-radius:50%;background:var(--tone);flex:none}
+.m-h .ln{width:40%}
+.m-sub{font-weight:600;font-size:4.4cqw;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m-btn{width:30%;height:5cqw;border-radius:5cqw;background:var(--tone);margin-top:1cqw}
+.v-wrap{position:absolute;inset:0;padding:6cqw;display:flex;flex-direction:column;justify-content:flex-end;gap:2cqw}
+.v-play{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:16cqw;height:16cqw;border-radius:50%;border:.5cqw solid currentColor;display:grid;place-items:center}
+.v-play::after{content:"";margin-left:1.4cqw;border-left:5cqw solid currentColor;border-top:3.2cqw solid transparent;border-bottom:3.2cqw solid transparent}
+.v-ti{font-family:var(--f-display);font-size:5.6cqw;line-height:1.1;max-width:80%}
+.v-dur{position:absolute;right:5cqw;bottom:5cqw;font-family:var(--f-mono);font-size:3cqw;padding:.8cqw 2cqw;border-radius:2cqw;background:rgba(0,0,0,.28)}
+.sq{height:80%;aspect-ratio:1;border-radius:1.4cqw;padding:6cqw;display:flex;flex-direction:column;box-shadow:0 2cqw 5cqw rgba(0,0,0,.16)}
+.q-mark{font-family:var(--f-display);font-size:14cqw;line-height:.7;opacity:.7}
+.q-ti{font-family:var(--f-display);font-size:6.2cqw;line-height:1.12;margin-top:2cqw;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.q-wm{margin-top:auto;font-family:var(--f-display);font-size:4cqw;opacity:.85}
+.b-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw}
+.b-wm{font-family:var(--f-display);font-weight:500;font-size:13cqw;letter-spacing:-.01em;border:.4cqw dashed currentColor;border-radius:2cqw;padding:1cqw 5cqw;opacity:.95}
+.b-cap{font-size:3cqw;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+
+/* ---------- collection cards ---------- */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.ccard:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.cstack{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;aspect-ratio:16/9;background:var(--line)}
+.cstack .thumb{aspect-ratio:auto;height:100%}
+.cstack .thumb:first-child{grid-row:span 2}
+.ccard .cb p{margin:0;color:var(--ink-2);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ccard .cb .meta{color:var(--ink-3);font-size:12.5px}
+.mine-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+
+/* ---------- tables / lists ---------- */
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr[data-open]{cursor:pointer}
+tbody tr[data-open]:hover td{background:var(--surface-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.t-title{font-weight:600;min-width:220px}
+.t-title .meta{font-weight:400}
+.mini{width:64px;border-radius:8px;flex:none}
+.barcell{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.bar{width:90px;height:6px;border-radius:6px;background:var(--sunken);overflow:hidden;flex:none}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.who{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.who .av{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:600}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.panel h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.panel > p{margin:0;color:var(--ink-2);font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cols.side-r{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+.stack{display:flex;flex-direction:column;gap:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.tile .k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.tile .v{font-size:32px;font-weight:700;letter-spacing:-.01em;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .s{font-size:13px;color:var(--ink-2);margin-top:4px}
+.tile.link{cursor:pointer}
+.tile.link:hover{border-color:var(--line-strong)}
+.tile .v.warn{color:var(--warn)}.tile .v.bad{color:var(--bad)}
+
+.srow{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .grow{flex:1;min-width:0}
+.srow .grow b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+.empty{border:1.5px dashed var(--line-strong);border-radius:14px;padding:48px 24px;text-align:center;color:var(--ink-2)}
+.empty h3{font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--ink);margin:0 0 6px}
+.empty p{margin:0 auto 18px;max-width:46ch}
+
+.help-band{margin-top:48px;background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:26px 28px;display:flex;flex-wrap:wrap;align-items:center;gap:18px;justify-content:space-between}
+.help-band h3{font-family:var(--f-display);font-weight:400;font-size:26px;margin:0}
+.help-band p{margin:4px 0 0;opacity:.85;max-width:60ch}
+.help-band .btn{background:var(--accent-ink);color:var(--accent);border-color:transparent}
+
+.attn{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.attn button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-size:13.5px}
+.attn button b{font-variant-numeric:tabular-nums}
+
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea{font-weight:400;font-size:14.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px}
+.field textarea{min-height:96px;resize:vertical}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.form .full{grid-column:1/-1}
+.hs{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);background:var(--sunken);border-radius:999px;padding:4px 12px}
+.hs i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.drop{border:1.5px dashed var(--line-strong);border-radius:14px;padding:28px;text-align:center;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.drop:hover{border-color:var(--accent)}
+.drop .ic{color:var(--accent)}
+.drop b{font-size:16px}
+.drop span{font-size:13px;color:var(--ink-2)}
+.ack{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink-2);margin:14px 0}
+.ack input{accent-color:var(--accent);margin-top:3px;width:16px;height:16px;flex:none}
+.note{font-size:13px;color:var(--ink-2);margin:10px 0 0}
+
+/* ---------- pipeline / steps ---------- */
+.pipe{display:flex;height:14px;border-radius:999px;overflow:hidden;gap:2px;margin:18px 0 14px}
+.pipe i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend button{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--surface)}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.legend .sw{width:10px;height:10px;border-radius:3px}
+.legend b{font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}
+.step{flex:1;min-width:84px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--ink-3)}
+.step i{height:5px;border-radius:5px;background:var(--sunken)}
+.step.done i{background:var(--ok)}.step.done{color:var(--ink-2)}
+.step.cur i{background:var(--warn)}.step.cur{color:var(--ink);font-weight:600}
+.qcard{display:flex;gap:16px;align-items:flex-start}
+.qcard .mini{width:96px}
+.qcard .grow{flex:1;min-width:0}
+.qhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.qhead b{font-size:16px}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:60;transform:translateX(102%);transition:transform .25s ease;overflow-y:auto;
+  padding:calc(20px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) 24px}
+.drawer.on{transform:none}
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.dr-head .eyebrow{font-size:11.5px}
+.drawer .thumb{border-radius:12px}
+.dr-title{font-family:var(--f-display);font-weight:400;font-size:32px;line-height:1.1;margin:18px 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.dr-actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.dr-sec{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.dr-sec h4{margin:0 0 12px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:9px 16px;margin:0;font-size:14px}
+.kv dt{color:var(--ink-2)}
+.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+.comp{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.comp.ok{border-color:var(--ok);background:var(--ok-soft)}
+.comp.warn{border-color:var(--warn);background:var(--warn-soft)}
+.comp b{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.comp.ok b{color:var(--ok)}.comp.warn b{color:var(--warn)}
+.comp p{margin:6px 0 0;font-size:13.5px;color:var(--ink)}
+.disc{margin-top:12px;font-size:12.5px;color:var(--ink-2);border-left:3px solid var(--line-strong);padding-left:12px;font-style:italic}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.log li{display:grid;grid-template-columns:92px 1fr;gap:12px;font-size:13.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.log li:last-child{border-bottom:0}
+.log time{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.related{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.related button{text-align:left;display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:500;line-height:1.3}
+.related .thumb{border-radius:8px}
+.mstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mstats div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mstats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.mstats span{font-size:12px;color:var(--ink-2)}
+.admin-flag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;max-width:min(560px,calc(100% - 32px));opacity:0;transition:opacity .2s,transform .2s;z-index:80;pointer-events:none;box-shadow:var(--shadow-lg)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1100px){.cols,.cols.side-r{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .menu-btn{display:grid}
+  .product{display:none}
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;top:72px;left:0;bottom:0;width:min(300px,86vw);z-index:45;transform:translateX(-105%);transition:transform .22s;box-shadow:var(--shadow-lg);padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+  .side.open{transform:none}
+  .nav-scrim{display:block;position:fixed;inset:72px 0 0 0;background:var(--scrim);z-index:44;opacity:0;pointer-events:none;transition:opacity .2s}
+  .nav-scrim.on{opacity:1;pointer-events:auto}
+  .main{padding-left:max(16px,env(safe-area-inset-left,0px))}
+}
+@media (max-width:640px){
+  .top{gap:10px}
+  .logo-ph b{font-size:22px}.logo-ph small{display:none}
+  .viewas button{padding:6px 9px;font-size:12px}
+  .avatar{display:none}
+  .search input{height:42px;font-size:14px}
+  .form{grid-template-columns:1fr}
+  .kv{grid-template-columns:110px minmax(0,1fr)}
+  .grid,.grid.four{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .mstats{grid-template-columns:1fr 1fr 1fr}
+  .tb-end{margin-left:0}
+}
+@media (max-width:460px){.brand .logo-ph{padding:2px 8px}.search{display:none}.top .viewas{margin-left:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <button class="menu-btn" id="menuBtn" aria-label="Open navigation"></button>
+  <div class="brand">
+    <div class="logo-ph" title="Logo placeholder"><b>Farther</b><small>Logo placeholder</small></div>
+    <div class="product">Content Library</div>
+  </div>
+  <label class="search" for="q">
+    <span id="qIcon"></span>
+    <input id="q" type="search" placeholder="Search assets, collections, topics" autocomplete="off">
+  </label>
+  <div class="viewas" role="group" aria-label="View as">
+    <button id="roleAdvisor" data-role="advisor">Advisor view</button>
+    <button id="roleAdmin" data-role="admin">Admin view</button>
+  </div>
+  <button class="theme-btn" id="themeBtn" aria-label="Switch to dark mode"></button>
+  <div class="avatar" id="avatar">JA</div>
+</header>
+<div class="shell">
+  <nav class="side" id="side" aria-label="Library navigation"></nav>
+  <div class="nav-scrim" id="navScrim"></div>
+  <main class="main" id="main"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Asset details"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== icons ===== */
+const I={
+home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/>',
+grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+folder:'<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/>',
+layers:'<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4 8.5-4"/>',
+check:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="m8 12.2 2.8 2.8L16.2 9"/>',
+tick:'<path d="m5.5 12.5 4 4 9-9"/>',
+heart:'<path d="M12 19.5s-7.5-4.6-7.5-10.1A4.1 4.1 0 0 1 12 7a4.1 4.1 0 0 1 7.5 2.4c0 5.5-7.5 10.1-7.5 10.1z"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+download:'<path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M4.5 19.5h15"/>',
+upload:'<path d="M12 16V5"/><path d="m7 9.5 5-5 5 5"/><path d="M4.5 19.5h15"/>',
+inbox:'<path d="M3.5 13.5 6 5.5h12l2.5 8V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M3.5 13.5H9l1 2h4l1-2h5.5"/>',
+book:'<path d="M5 5a1.5 1.5 0 0 1 1.5-1.5H18.5V17H6.5A1.5 1.5 0 0 0 5 18.5z"/><path d="M5 18.5A1.5 1.5 0 0 0 6.5 20h12"/>',
+spark:'<path d="M12 3.5 13.8 10 20.5 12l-6.7 2L12 20.5 10.2 14 3.5 12l6.7-2z"/>',
+flame:'<path d="M12 20.5c-3.6 0-6-2.4-6-5.7 0-3.6 3-5.2 3.6-8.8 2.6 1.4 4 3.5 4.2 5.6.7-.6 1.2-1.6 1.3-2.8 1.7 1.5 2.9 3.6 2.9 6 0 3.3-2.4 5.7-6 5.7z"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+chev:'<path d="m9.5 6 6 6-6 6"/>',
+x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+list:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="17.5" r=".9"/>',
+shield:'<path d="M12 3.5 5.5 6v5.6c0 4.2 2.8 7.6 6.5 8.9 3.7-1.3 6.5-4.7 6.5-8.9V6z"/><path d="m9.2 12 2 2 3.8-3.8"/>',
+sync:'<path d="M19.5 11a7.5 7.5 0 0 0-13.4-4L4.5 8.5"/><path d="M4.5 4.5v4h4"/><path d="M4.5 13a7.5 7.5 0 0 0 13.4 4l1.6-1.5"/><path d="M19.5 19.5v-4h-4"/>',
+alert:'<path d="M12 4.5 3 19.5h18z"/><path d="M12 10v4.2M12 17v.2"/>',
+kanban:'<rect x="3.5" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="4.5" height="10" rx="1"/><rect x="16" y="4" width="4.5" height="13" rx="1"/>',
+chart:'<path d="M4 20V4"/><path d="M4 20h16"/><rect x="7.5" y="11" width="3" height="6" rx=".5"/><rect x="12.5" y="7" width="3" height="10" rx=".5"/><rect x="17.5" y="13" width="2" height="4" rx=".5"/>',
+queue:'<path d="M4 6.5h16M4 12h10M4 17.5h7"/><path d="m16 15 2.5 2.5L22 14"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ext:'<path d="M13.5 4.5h6v6"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+filter:'<path d="M4 5.5h16l-6 7.5v5.5l-4 1.5v-7z"/>',
+sort:'<path d="M7 4.5v15M3.5 16l3.5 3.5 3.5-3.5"/><path d="M17 19.5v-15M13.5 8 17 4.5 20.5 8"/>',
+user:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/>'
+};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY=new Date('2026-10-20T12:00:00');
+const D=s=>new Date(s+'T12:00:00');
+const days=s=>Math.round((D(s)-TODAY)/864e5);
+const fmt=s=>s?D(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+const fmtS=s=>D(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'');
+const initials=n=>n.split(' ').map(p=>p[0]).join('').slice(0,2);
+const num=n=>n.toLocaleString('en-US');
+const ago=d=>{const h=Math.round((TODAY-d)/36e5);if(h<1)return'just now';if(h<24)return h+'h ago';const dd=Math.round(h/24);return dd===1?'yesterday':dd+' days ago'};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const store={get(k,d){try{const v=localStorage.getItem('fcl-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('fcl-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ===== sample data ===== */
+const COLL=[
+ {id:'iws',name:'Intelligent Wealth Series',desc:'Client education on tax, estate, retirement and investing. The flagship series for client meetings.'},
+ {id:'yetax',name:'Year-End Tax Planning 2026',desc:'Everything for Q4 tax conversations: decks, checklists, emails and social posts.'},
+ {id:'prospect',name:'Prospect Meeting Kit',desc:'Firm overview, value proposition and fee explainer for first meetings.'},
+ {id:'starter',name:'New Advisor Starter Kit',desc:'Your first 30 days: brand kit, onboarding checklist and email sequences.'},
+ {id:'biz',name:'Business Owner Toolkit',desc:'Exit planning, succession and equity compensation for founders and executives.'},
+ {id:'brand',name:'Brand Essentials',desc:'Logos, email signatures, backgrounds and the 2026 brand guidelines.'}
+];
+const FOLDERS=[
+ {id:'edu',name:'Client Education',drive:'MARKETING ASSETS / 01 Sales Enablement / Client Education',subs:['Tax','Estate','Retirement','Investing','Business Owners','Life Events']},
+ {id:'sales',name:'Sales Enablement',drive:'MARKETING ASSETS / 01 Sales Enablement',subs:['Pitch Decks','One-Pagers','Forms & Templates','Video']},
+ {id:'email',name:'Email Templates',drive:'MARKETING ASSETS / 02 HubSpot Sequences',subs:[]},
+ {id:'web',name:'Web Library',drive:'MARKETING ASSETS / 03 farther.com Web Library',subs:[]},
+ {id:'partner',name:'Partner Collateral',drive:'MARKETING ASSETS / 04 Partner Collateral',subs:[]},
+ {id:'brand',name:'Brand Assets',drive:'MARKETING ASSETS / 01 Sales Enablement / Brand',subs:['Logos','Templates','Social']}
+];
+const OWNER={edu:'Client Education',sales:'Sales Enablement',email:'Marketing Ops',web:'Web & Content',partner:'Partnerships',brand:'Brand'};
+const RAW=`1|Roth Conversions: When They Make Sense|edu|Tax|Presentation|Google Slides|client|P|2026-09-12|2027-09-12|iws,yetax|1.2|18 slides|214
+2|Tax-Loss Harvesting Explained|edu|Tax|One-pager|PDF|client|P|2025-11-18|2026-11-18|iws,yetax|2.0|2 pages|341
+3|Year-End Tax Planning Checklist 2026|edu|Tax|Checklist|PDF|client|P|2026-10-14|2027-01-31|yetax|1.0|3 pages|128
+4|Charitable Giving: DAFs, QCDs and CRTs|edu|Tax|Presentation|Google Slides|client|P|2026-08-30|2027-08-30|iws,yetax|1.1|22 slides|176
+5|Estate Planning Fundamentals|edu|Estate|Presentation|Google Slides|client|P|2026-07-21|2028-07-21|iws|1.0|24 slides|198
+6|Understanding Trusts|edu|Estate|Guide|PDF|client|C|2026-10-16||iws|0.9|12 pages|0
+7|The 2026 Estate Tax Exemption|edu|Estate|One-pager|PDF|client|P|2025-10-01|2026-10-01|iws|1.3|2 pages|402
+8|Social Security Claiming Strategies|edu|Retirement|Presentation|Google Slides|client|P|2026-06-02|2027-06-02|iws|1.0|16 slides|233
+9|Required Minimum Distributions|edu|Retirement|One-pager|PDF|client|P|2025-11-30|2026-11-30|iws,yetax|1.4|2 pages|187
+10|Retirement Income Planning|edu|Retirement|Guide|PDF|client|P|2026-05-11|2028-05-11|iws|1.0|14 pages|142
+11|Direct Indexing, Simply Explained|edu|Investing|Presentation|Google Slides|client|P|2026-10-17|2027-10-17|iws,prospect|2.1|14 slides|96
+12|Managing Concentrated Stock|edu|Investing|One-pager|PDF|client|R|2026-10-18||iws|0.3|2 pages|0
+13|Equity Compensation: RSUs, ISOs and NSOs|edu|Business Owners|Guide|PDF|client|P|2026-09-03|2027-09-03|iws,biz|1.0|10 pages|121
+14|Selling Your Business: A Planning Timeline|edu|Business Owners|Presentation|Google Slides|client|P|2026-10-15|2028-10-15|iws,biz|1.0|20 slides|54
+15|Business Succession Basics|edu|Business Owners|One-pager|PDF|client|A|2026-10-19|2028-10-19|biz|1.0|2 pages|0
+16|529 Plans and Education Funding|edu|Life Events|One-pager|PDF|client|P|2026-04-08|2028-04-08|iws|1.0|2 pages|88
+17|Navigating a Windfall or Inheritance|edu|Life Events|Guide|PDF|client|D|2026-10-12||iws|0.1|8 pages|0
+18|Financial Planning Through Divorce|edu|Life Events|Guide|PDF|client|P|2026-03-19|2028-03-19|iws|1.0|9 pages|61
+19|Farther Firm Overview|sales|Pitch Decks|Presentation|Google Slides|client|P|2026-10-02|2027-10-02|prospect,starter|3.0|15 slides|512
+20|Why Farther: Our Value Proposition|sales|One-Pagers|One-pager|PDF|client|P|2026-09-22|2027-09-22|prospect|2.2|1 page|389
+21|Fee Schedule Explainer|sales|One-Pagers|One-pager|PDF|client|P|2025-12-01|2026-12-01|prospect|1.5|2 pages|297
+22|Client Onboarding Checklist|sales|Forms & Templates|Checklist|PDF|client|P|2026-08-14|2028-08-14|starter|1.2|2 pages|265
+23|Discovery Meeting Guide|sales|Forms & Templates|Guide|PDF|advisor|P|2026-07-09|2028-07-09|prospect,starter|1.1|6 pages|204
+24|Prospect Proposal Template|sales|Forms & Templates|Template|DOCX|advisor|P|2026-09-29|2027-09-29|prospect|2.0|9 pages|173
+25|The Farther Client Experience|sales|Video|Video|MP4|client|P|2026-10-08|2027-10-08|prospect|1.0|2:45|140
+26|Prospect Nurture Sequence|email||Email template|HubSpot|advisor|P|2026-08-20|2027-08-20|starter|1.3|5 emails|152
+27|Year-End Check-In Email|email||Email template|HubSpot|advisor|P|2026-10-13|2027-01-31|yetax|1.0|1 email|77
+28|Referral Request Email|email||Email template|HubSpot|advisor|C|2026-10-10||starter|0.8|1 email|0
+29|What Is a Fiduciary Advisor?|web||Article|HTML|client|P|2026-02-11|2028-02-11|prospect|1.0|6 min read|119
+30|Five Questions to Ask Before Selling Your Company|web||Article|HTML|client|P|2026-09-16|2028-09-16|biz|1.0|8 min read|63
+31|How Direct Indexing Can Lower Your Tax Bill|web||Article|HTML|client|P|2026-10-05|2027-10-05|yetax|1.0|5 min read|81
+32|CPA Partnership Overview|partner||One-pager|PDF|client|P|2026-06-24|2028-06-24|biz|1.0|1 page|58
+33|Estate Attorney Referral Guide|partner||Guide|PDF|advisor|P|2026-05-27|2028-05-27||1.0|4 pages|42
+34|Farther Logo Pack|brand|Logos|Brand kit|SVG + PNG|advisor|P|2026-01-15||brand,starter|2026|24 files|610
+35|Email Signature Kit|brand|Templates|Template|HTML|advisor|P|2026-01-15||brand,starter|2026|3 variants|455
+36|Zoom Backgrounds|brand|Templates|Brand kit|PNG|advisor|P|2026-02-03||brand|1.0|8 files|330
+37|LinkedIn Banner Templates|brand|Social|Social post|PNG|advisor|P|2026-03-10||brand|1.0|4 files|207
+38|Social Post: Year-End Tax Moves|brand|Social|Social post|PNG|client|P|2026-10-16|2027-01-15|yetax|1.0|3 sizes|39
+39|Social Post: Perspective on Market Volatility|brand|Social|Social post|PNG|client|P|2025-09-30|2026-09-30||1.0|3 sizes|188
+40|Brand Guidelines 2026|brand|Templates|Guide|PDF|advisor|P|2026-01-15||brand,starter|2026.1|32 pages|276`;
+const ASSETS=RAW.trim().split('\n').map(l=>{const p=l.split('|');return{id:+p[0],t:p[1],f:p[2],sub:p[3],ty:p[4],fm:p[5],au:p[6],st:p[7],up:p[8],ex:p[9]||null,co:p[10]?p[10].split(','):[],v:p[11],size:p[12],dl:+p[13]}});
+const byId=id=>ASSETS.find(a=>a.id===id);
+const ST={D:'Draft',R:'In Review',C:'In Compliance',A:'Approved',P:'Published',T:'Retired'};
+const NEXT={D:'R',R:'C',C:'A',A:'P'};
+function statusOf(a){if(a.st==='P'&&a.ex){const d=days(a.ex);if(d<0)return'Expired';if(d<=45)return'Expiring'}return ST[a.st]}
+const advisorVisible=a=>['Published','Expiring'].includes(statusOf(a));
+const folderOf=a=>FOLDERS.find(f=>f.id===a.f);
+const collName=id=>(COLL.find(c=>c.id===id)||{}).name;
+
+/* sample download log (fictional advisors) */
+const ADVISORS=['Jordan Avery','Priya Raman','Marcus Bell','Elena Torres','Sam Whitfield','Dana Okafor','Riley Chen','Grace Holloway','Nate Brennan','Amara Diallo','Owen Park','Leah Sorensen','Victor Huang','Tessa Morgan','Ben Castillo','Noor Haddad'];
+const LOG=(()=>{const r=rng(7),out=[];const pool=ASSETS.filter(a=>a.dl>0&&advisorVisible(a));const tot=pool.reduce((s,a)=>s+a.dl,0);
+ for(let i=0;i<260;i++){let x=r()*tot,a=pool[0];for(const p of pool){x-=p.dl;if(x<=0){a=p;break}}
+  const d=new Date(TODAY);d.setMinutes(d.getMinutes()-Math.floor(r()*r()*30*24*60));out.push({aid:a.id,who:ADVISORS[Math.floor(r()*ADVISORS.length)],at:d})}
+ return out.sort((a,b)=>b.at-a.at)})();
+const assetStats=a=>{const ev=LOG.filter(e=>e.aid===a.id);const d30=ev.length;const uniq=new Set(ev.map(e=>e.who)).size;
+ return{total:a.dl,d30,uniq:Math.max(uniq,Math.min(a.dl,Math.round(a.dl*.42))),last:ev[0]?ev[0].at:null,recent:ev.slice(0,6)}};
+
+/* ===== state ===== */
+const emptyF=()=>({ty:[],au:[],fm:[],sub:[],co:[],upd:''});
+const S={role:store.get('role','advisor'),view:'home',folder:null,sub:null,collection:null,mycoll:null,q:'',
+ filters:emptyF(),fopen:null,fsearch:{},sort:'new',layout:'grid',open:null,nav:false,
+ closed:new Set(),expanded:new Set(['edu']),stFilter:'',
+ sel:new Set(store.get('sel',[19,11])),fav:new Set(store.get('fav',[1,20,34])),
+ recent:[11,14,3,19],
+ downloads:[{id:19,at:'2026-10-19'},{id:20,at:'2026-10-19'},{id:1,at:'2026-10-16'},{id:34,at:'2026-10-02'}],
+ mycolls:[{id:'mc1',name:'Henderson annual review',items:[1,9,10,8]},{id:'mc2',name:'Tech executive prospects',items:[13,11,19,20,25]}],
+ requests:[
+  {id:'4471',title:'Roth conversion deck with my headshot and contact info',type:'Presentation',pri:'Medium',status:'In progress',sub:'2026-10-14'},
+  {id:'4466',title:'Flyer for client appreciation dinner, Nov 12',type:'Flyer / event',pri:'High',status:'Delivered',sub:'2026-10-06'},
+  {id:'4479',title:'One-pager for physician clients',type:'One-pager',pri:'Low',status:'Submitted',sub:'2026-10-19'}],
+ myUploads:[
+  {name:'Henderson family meeting agenda.pdf',status:'In Compliance',sub:'2026-10-15',by:'Jordan Avery',note:''},
+  {name:'Local seminar flyer - Nov 12.pdf',status:'Changes requested',sub:'2026-10-09',by:'Jordan Avery',note:'Compliance: add the required disclosure to page 2 and resubmit.'},
+  {name:'Physician client one-pager.docx',status:'Approved for personal use',sub:'2026-09-28',by:'Jordan Avery',note:'Approved for your use only. Not added to the shared library.'}],
+ otherUploads:[
+  {name:'Dental practice owners - intro letter.docx',status:'In Compliance',sub:'2026-10-17',by:'Priya Raman',note:''},
+  {name:'Denver market outlook event slides.pptx',status:'Submitted',sub:'2026-10-18',by:'Marcus Bell',note:''}]
+};
+const saveSel=()=>{store.set('sel',[...S.sel]);store.set('fav',[...S.fav])};
+const isAdmin=()=>S.role==='admin';
+const pool=()=>ASSETS.filter(a=>isAdmin()?a.st!=='T':advisorVisible(a));
+const ME=()=>isAdmin()?{name:'Chris',full:'Chris C.',ini:'CC'}:{name:'Jordan',full:'Jordan Avery',ini:'JA'};
+
+/* ===== thumbnails ===== */
+function tone(a){if(a.f==='edu')return{Tax:'t1',Estate:'t5',Retirement:'t3',Investing:'t6','Business Owners':'t4','Life Events':'t2'}[a.sub];if(a.ty==='Social post')return a.id%2?'t4':'t2';return{sales:'t1',email:'t5',web:'t3',partner:'t4',brand:'t1'}[a.f]}
+function thumb(a){
+ const T=tone(a),t=esc(a.t),sub=esc(a.sub||folderOf(a).name);
+ const L=w=>`<i class="ln" style="width:${w}%"></i>`;
+ switch(a.ty){
+  case'Presentation':return`<div class="th"><div class="slide tn ${T}"><span class="s-eb">Farther · ${sub}</span><span class="s-ti">${t}</span><span class="s-ft"><i></i>${esc(a.size)}</span></div></div>`;
+  case'Checklist':return`<div class="th ${T}"><div class="page"><div class="p-band tn"><span class="s-eb">${sub}</span></div><div class="p-body"><span class="p-ti">${t}</span>${[88,76,92,70,84].map(w=>`<span class="ck"><b></b>${L(w)}</span>`).join('')}</div></div></div>`;
+  case'Article':return`<div class="th"><div class="web"><div class="w-bar"><i></i><i></i><i></i><span>farther.com</span></div><div class="w-hero tn ${T}"></div><div class="w-body"><span class="w-ti">${t}</span>${L(94)}${L(88)}${L(62)}</div></div></div>`;
+  case'Email template':return`<div class="th ${T}"><div class="mail"><div class="m-h"><span class="m-av"></span>${L(40)}</div><span class="m-sub">${t}</span>${L(96)}${L(90)}${L(72)}<span class="m-btn"></span></div></div>`;
+  case'Video':return`<div class="th full tn ${T}"><div class="v-wrap"><span class="v-play"></span><span class="v-ti">${t}</span></div><span class="v-dur">${esc(a.size)}</span></div>`;
+  case'Social post':return`<div class="th"><div class="sq tn ${T}"><span class="q-mark">&ldquo;</span><span class="q-ti">${esc(a.t.replace('Social Post: ',''))}</span><span class="q-wm">Farther</span></div></div>`;
+  case'Brand kit':return`<div class="th full tn ${T}"><div class="b-wrap"><span class="b-wm">Farther</span><span class="b-cap">${t}</span></div></div>`;
+  default:return`<div class="th"><div class="page"><div class="p-band tn ${T}"><span class="s-eb">${sub}</span></div><div class="p-body"><span class="p-ti">${t}</span>${L(92)}${L(84)}${L(88)}${L(60)}${L(80)}</div></div></div>`;
+ }
+}
+
+/* ===== small pieces ===== */
+const audTag=a=>a.au==='client'?`<span class="tag ok">${ic('shield',13)}Client-ready</span>`:`<span class="tag">Advisor use only</span>`;
+function expTag(a){const s=statusOf(a);if(s==='Expiring')return`<span class="tag warn">${ic('clock',13)}Expires ${fmtS(a.ex)}</span>`;if(s==='Expired')return`<span class="tag bad">Expired ${fmtS(a.ex)}</span>`;return''}
+const pill=s=>`<span class="pill st-${slug(s)}">${esc(s)}</span>`;
+function card(a){
+ const sel=S.sel.has(a.id),fav=S.fav.has(a.id);
+ return`<article class="card${sel?' is-sel':''}" data-open="${a.id}" tabindex="0" aria-label="${esc(a.t)}">
+  <div class="thumb">${thumb(a)}
+   <button class="chk" data-sel="${a.id}" aria-pressed="${sel}" aria-label="${sel?'Remove from':'Add to'} selections">${ic(sel?'tick':'plus',16)}</button>
+   <button class="fav" data-fav="${a.id}" aria-pressed="${fav}" aria-label="Favorite">${ic('heart',16)}</button>
+   ${isAdmin()?`<span class="on-thumb">${pill(statusOf(a))}</span>`:''}
+  </div>
+  <div class="cb"><h3>${esc(a.t)}</h3><p class="meta">${esc(a.ty)} · ${esc(a.fm)} · ${esc(a.size)}</p>
+   <div class="tags">${audTag(a)}${expTag(a)}${isAdmin()?`<span class="dl-count tnum">${ic('download',13)}${num(a.dl)}</span>`:''}</div></div>
+ </article>`;
+}
+function miniThumb(a,cls='mini'){return`<div class="thumb ${cls}">${thumb(a)}</div>`}
+function head(eyebrow,title,sub,extra=''){return`<header class="page-head"><p class="eyebrow">${eyebrow}</p><h1 class="h1s">${title}</h1>${sub?`<p class="lede">${sub}</p>`:''}${extra}</header>`}
+function proto(){return`<div class="proto"><i></i>Prototype · sample data · not connected to Google Drive or HubSpot</div>`}
+function ccard(c,items,mine){
+ const th=items.slice(0,3);while(th.length<3&&items.length)th.push(items[th.length%items.length]);
+ const latest=items.reduce((m,a)=>a.up>m?a.up:m,'2000-01-01');
+ return`<article class="ccard" ${mine?`data-mycoll="${c.id}"`:`data-coll="${c.id}"`} tabindex="0">
+  <div class="cstack">${th.map(a=>miniThumb(a,'')).join('')||'<div class="thumb"></div>'}</div>
+  <div class="cb">${mine?'<span class="mine-tag">My collection</span>':''}<h3>${esc(c.name)}</h3>${c.desc?`<p>${esc(c.desc)}</p>`:''}
+   <span class="meta">${items.length} assets${items.length?` · Updated ${fmt(latest)}`:''}</span></div></article>`;
+}
+
+/* ===== sidebar ===== */
+function renderSide(){
+ const P=pool(),on=(v,x)=>S.view===v&&(!x||x())?' on':'';
+ const cntF=(f,s)=>P.filter(a=>a.f===f&&(!s||a.sub===s)).length;
+ const newN=P.filter(a=>days(a.up)>=-14).length;
+ const expN=ASSETS.filter(a=>['Expiring','Expired'].includes(statusOf(a))&&a.st!=='T').length;
+ const qN=ASSETS.filter(a=>'DRCA'.includes(a.st)).length;
+ const sec=(id,label,body)=>`<div class="nav-sec${S.closed.has(id)?' closed':''}"><button class="nav-h" data-toggle="${id}" aria-expanded="${!S.closed.has(id)}">${label}${ic('chev',14)}</button><div class="nav-list">${body}</div></div>`;
+ const a=(attrs,icon,label,right='',cls='')=>`<button class="nav-a${cls}" ${attrs}>${icon?ic(icon):''}<span class="lbl">${label}</span>${right}</button>`;
+ let lib=a('data-go="all"','grid','All assets',`<span class="cnt">${P.length}</span>`,on('all'));
+ lib+=a('data-go="new"','spark','New this week',`<span class="badge ok">${newN}</span>`,on('new'));
+ lib+=a('data-go="popular"','flame','Most popular','',on('popular'));
+ FOLDERS.forEach(f=>{const open=S.expanded.has(f.id);
+  lib+=`<button class="nav-a${S.view==='folder'&&S.folder===f.id&&!S.sub?' on':''}" data-folder="${f.id}">${f.subs.length?`<span class="tw${open?' open':''}">${ic('chev',14)}</span>`:'<span style="width:2px"></span>'}${ic('folder')}<span class="lbl">${f.name}</span><span class="cnt">${cntF(f.id)}</span></button>`;
+  if(open)f.subs.forEach(s=>{lib+=`<button class="nav-a sub${S.view==='folder'&&S.folder===f.id&&S.sub===s?' on':''}" data-sub="${f.id}|${esc(s)}"><span class="lbl">${esc(s)}</span><span class="cnt">${cntF(f.id,s)}</span></button>`});
+ });
+ let coll=a('data-go="collections"','layers','Collections',`<span class="cnt">${COLL.length}</span>`,on('collections'));
+ let mine=a('data-go="selections"','check','My selections',S.sel.size?`<span class="badge">${S.sel.size}</span>`:'',on('selections'))
+  +a('data-go="mycolls"','layers','My collections',`<span class="cnt">${S.mycolls.length}</span>`,on('mycolls'))
+  +a('data-go="favorites"','heart','Favorites',`<span class="cnt">${S.fav.size}</span>`,on('favorites'))
+  +a('data-go="recent"','clock','Recently viewed','',on('recent'))
+  +a('data-go="downloads"','download','My downloads','',on('downloads'))
+  +a('data-go="uploads"','upload','My uploads',`<span class="cnt">${S.myUploads.length}</span>`,on('uploads'));
+ let sup=a('data-go="requests"','inbox','Request an asset','',on('requests'))+a('data-go="brandguide"','book','Brand guidelines');
+ let adm=a('data-go="analytics"','chart','Analytics','',on('analytics'))
+  +a('data-go="tracker"','kanban','Status tracker','',on('tracker'))
+  +a('data-go="queue"','queue','Review queue',`<span class="badge">${qN}</span>`,on('queue'))
+  +a('data-go="expiring"','alert','Expiring soon',`<span class="badge warn">${expN}</span>`,on('expiring'))
+  +a('data-go="adminuploads"','upload','Uploads',`<span class="badge">${S.otherUploads.length+S.myUploads.filter(u=>u.status!=='Approved for personal use').length}</span>`,on('adminuploads'))
+  +a('data-go="sync"','sync','Drive sync','',on('sync'));
+ $('#side').innerHTML=a('data-go="home"','home','Home','',on('home'))
+  +sec('lib','Library',lib)+sec('coll','Collections',coll+S.mycolls.map(c=>a(`data-mycoll="${c.id}"`,'','&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+esc(c.name),`<span class="cnt">${c.items.length}</span>`,' sub'+(S.view==='mycoll'&&S.mycoll===c.id?' on':''))).join(''))
+  +sec('mine','My library',mine)+sec('sup','Support',sup)
+  +(isAdmin()?sec('adm','Admin',adm)+`<p class="nav-note">Admin tools are hidden from advisors.</p>`:'');
+ $('#side').classList.toggle('open',S.nav);$('#navScrim').classList.toggle('on',S.nav);
+}
+
+/* ===== library scope + filters ===== */
+function scopeItems(){
+ const P=pool();
+ switch(S.view){
+  case'folder':return P.filter(a=>a.f===S.folder&&(!S.sub||a.sub===S.sub));
+  case'new':return P.filter(a=>days(a.up)>=-14);
+  case'popular':return[...P].sort((a,b)=>b.dl-a.dl).slice(0,16);
+  case'collection':return P.filter(a=>a.co.includes(S.collection));
+  case'mycoll':{const c=S.mycolls.find(c=>c.id===S.mycoll);return c?c.items.map(byId).filter(a=>P.includes(a)):[]}
+  default:return P;
+ }
+}
+/* filters: pill opens a checklist popover; selections apply immediately */
+const FDEF=[
+ {k:'ty',label:'Type',vals:a=>[a.ty]},
+ {k:'au',label:'Audience',vals:a=>[a.au],name:v=>({client:'Client-ready',advisor:'Advisor use only'})[v]||v},
+ {k:'fm',label:'Format',vals:a=>[a.fm]},
+ {k:'sub',label:'Topic',vals:a=>[a.sub||folderOf(a).name]},
+ {k:'co',label:'Collection',vals:a=>a.co,name:collName},
+ {k:'upd',label:'Updated',single:true,opts:[['','Any time'],['30','Last 30 days'],['90','Last 90 days'],['ytd','This year']]}
+];
+const SORTDEF={k:'sort',label:'Sort',single:true,sort:true,opts:[['new','Newest'],['pop','Most downloaded'],['az','A to Z'],['exp','Expiring first']]};
+const inWindow=(a,w)=>!w||(w==='ytd'?a.up>='2026-01-01':days(a.up)>=-(+w));
+function matches(a,skip){
+ const f=S.filters;
+ for(const d of FDEF){if(d.k===skip)continue;
+  if(d.single){if(!inWindow(a,f[d.k]))return false}
+  else if(f[d.k].length&&!d.vals(a).some(v=>f[d.k].includes(v)))return false}
+ const q=S.q.trim().toLowerCase();
+ if(q){const h=[a.t,a.ty,a.fm,a.sub,folderOf(a).name,...a.co.map(collName)].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>h.includes(w)))return false}
+ return true;
+}
+function applyFilters(items){
+ let out=items.filter(a=>matches(a));
+ const srt={new:(a,b)=>b.up.localeCompare(a.up),pop:(a,b)=>b.dl-a.dl,az:(a,b)=>a.t.localeCompare(b.t),exp:(a,b)=>(a.ex||'9999').localeCompare(b.ex||'9999')}[S.sort];
+ if(S.view!=='popular'||S.sort!=='new')out=[...out].sort(srt);
+ return out;
+}
+const clearF=k=>{S.filters[k]=k==='upd'?'':[]};
+const fCount=()=>FDEF.reduce((n,d)=>n+(d.single?(S.filters[d.k]?1:0):S.filters[d.k].length),0);
+const fSelected=d=>{if(d.sort)return[S.sort];const v=S.filters[d.k];return d.single?(v?[v]:[]):v};
+function fOptions(d,scope){
+ if(d.sort)return d.opts.map(([v,name])=>({v,name,c:null}));
+ const base=scope.filter(a=>matches(a,d.k));
+ if(d.single)return d.opts.map(([v,name])=>({v,name,c:base.filter(a=>inWindow(a,v)).length}));
+ const nm=v=>d.name?d.name(v):v;
+ return[...new Set(scope.flatMap(d.vals))].sort((x,y)=>nm(x).localeCompare(nm(y))).map(v=>({v,name:nm(v),c:base.filter(a=>d.vals(a).includes(v)).length}));
+}
+function fPill(d,scope){
+ const sel=fSelected(d),open=S.fopen===d.k,set=!d.sort&&sel.length>0;
+ const nm=v=>d.opts?((d.opts.find(o=>o[0]===v)||[v,v])[1]):(d.name?d.name(v):v);
+ const label=d.sort?`<span class="fp-k">Sort</span>${esc(nm(S.sort))}`
+  :set?`<span class="fp-k">${d.label}:</span><span class="fp-v">${esc(nm(sel[0]))}</span>${sel.length>1?`<span class="more">+${sel.length-1}</span>`:''}`:esc(d.label);
+ return`<div class="fwrap"><div class="fpill${set?' set':''}${open?' open':''}"><button class="fp-main" data-fopen="${d.k}" aria-expanded="${open}" aria-haspopup="dialog">${d.sort?ic('sort',14):''}${label}${set?'':`<span class="fp-chev">${ic('chev',14)}</span>`}</button>${set?`<button class="fp-x" data-fclear="${d.k}" aria-label="Clear ${d.label} filter">${ic('x',14)}</button>`:''}</div>${open?fPop(d,scope):''}</div>`;
+}
+function fPop(d,scope){
+ const opts=fOptions(d,scope),sel=fSelected(d),q=(S.fsearch[d.k]||'').toLowerCase();
+ const shown=opts.map((o,i)=>({...o,i})).filter(o=>!q||o.name.toLowerCase().includes(q));
+ const n=d.sort?0:sel.length,matchN=applyFilters(scope).length;
+ return`<div class="fpop" id="fpop" role="dialog" aria-label="${d.label}">
+  <div class="fpop-h"><b>${d.sort?'Sort by':d.label}</b>${n?`<span class="fcount">${n}</span>`:''}<button class="fp-close" data-fclose aria-label="Close">${ic('x',18)}</button></div>
+  ${d.single?'':`<div class="fpop-tools"><button data-fall="${d.k}">Select all</button><span aria-hidden="true">·</span><button data-freset="${d.k}">Reset</button>${opts.length>6?`<label class="fsearch">${ic('search',14)}<input id="fs-${d.k}" placeholder="Search" value="${esc(S.fsearch[d.k]||'')}" aria-label="Search ${d.label}" autocomplete="off"></label>`:''}</div>`}
+  <ul class="fopts">${shown.map(o=>{const on=sel.includes(o.v),zero=o.c===0&&!on;
+   return`<li><label class="fopt${zero?' zero':''}${on?' on':''}"><input type="${d.single?'radio':'checkbox'}" name="fo-${d.k}" id="fo-${d.k}-${o.i}" data-fk="${d.k}" value="${esc(o.v)}"${on?' checked':''}${zero?' disabled':''}><span class="fo-n">${esc(o.name)}</span>${o.c==null?'':`<span class="fc">${o.c}</span>`}</label></li>`}).join('')||'<li class="fopt zero">No matches</li>'}</ul>
+  ${d.sort?'':`<p class="fpop-foot"><b class="tnum">${matchN}</b> ${matchN===1?'asset matches':'assets match'}</p>`}
+ </div>`;
+}
+function toolbar(scope,shown){
+ const n=fCount(),any=n>0||S.q;
+ return`<div class="toolbar">
+  <div class="tb-row"><span class="tb-label">${ic('filter',14)}Filters${n?`<span class="fcount">${n}</span>`:''}</span>${FDEF.map(d=>fPill(d,scope)).join('')}${any?`<button class="clearf" data-act="clear">Clear all</button>`:''}</div>
+  <div class="tb-row"><p class="count"><strong class="tnum">${shown}</strong> ${shown===1?'result':'results'}${S.q?` for “${esc(S.q)}”`:''}</p>
+   <div class="tb-end">${fPill(SORTDEF,scope)}
+    <div class="seg" role="group" aria-label="Layout"><button data-layout="grid" aria-pressed="${S.layout==='grid'}" aria-label="Grid">${ic('grid',16)}</button><button data-layout="list" aria-pressed="${S.layout==='list'}" aria-label="List">${ic('list',16)}</button></div></div></div>
+ </div>`;
+}
+/* re-render just the toolbar and results so an open popover keeps its place and focus */
+function updateLib(){
+ const tb=$('#tbWrap');if(!tb){renderMain();return}
+ const fid=document.activeElement&&document.activeElement.id;
+ const scope=scopeItems(),items=applyFilters(scope);
+ tb.innerHTML=toolbar(scope,items.length);$('#results').innerHTML=results(items);
+ if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(el.type==='text'||el.type==='search'||el.tagName==='INPUT'&&!el.type.match(/checkbox|radio/)){const L=el.value.length;try{el.setSelectionRange(L,L)}catch(err){}}}}
+ placePop();
+}
+function placePop(){const p=$('#fpop');if(!p)return;p.style.left='0px';const r=p.getBoundingClientRect(),over=r.right-(window.innerWidth-16);if(over>0)p.style.left=(-over)+'px'}
+function results(items){
+ if(!items.length)return`<div class="empty"><h3>No assets match</h3><p>Try removing a filter or searching a broader term. If it doesn't exist yet, you can request it.</p><button class="btn" data-act="clear">Clear filters</button> <button class="btn primary" data-go="requests">Request an asset</button></div>`;
+ if(S.layout==='grid')return`<div class="grid">${items.map(card).join('')}</div>`;
+ return`<div class="tbl"><table><thead><tr><th></th><th>Asset</th><th>Type</th><th>Format</th><th>Updated</th><th>Expires</th>${isAdmin()?'<th>Status</th><th class="num">Downloads</th>':''}<th></th></tr></thead><tbody>
+ ${items.map(a=>`<tr data-open="${a.id}"><td>${miniThumb(a)}</td><td class="t-title">${esc(a.t)}<br><span class="meta">${esc(folderOf(a).name)}${a.sub?' / '+esc(a.sub):''}</span></td><td>${esc(a.ty)}</td><td>${esc(a.fm)}</td><td class="tnum">${fmt(a.up)}</td><td class="tnum">${a.ex?fmt(a.ex):'No expiry'}</td>${isAdmin()?`<td>${pill(statusOf(a))}</td><td class="num">${num(a.dl)}</td>`:''}<td><button class="btn sm${S.sel.has(a.id)?' on':''}" data-sel="${a.id}">${S.sel.has(a.id)?'Selected':'Select'}</button></td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+
+/* ===== views ===== */
+function vHome(){
+ const P=pool(),me=ME(),h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+ const newest=[...P].sort((a,b)=>b.up.localeCompare(a.up)).filter(a=>days(a.up)>=-14).slice(0,4);
+ const popular=[...P].sort((a,b)=>b.dl-a.dl).slice(0,4);
+ const myDl=S.downloads.map(d=>byId(d.id)).filter(Boolean).slice(0,4);
+ const expN=ASSETS.filter(a=>statusOf(a)==='Expiring').length,exdN=ASSETS.filter(a=>statusOf(a)==='Expired'&&a.st!=='T').length,qN=ASSETS.filter(a=>'DRCA'.includes(a.st)).length;
+ const attn=isAdmin()?`<div class="attn"><button data-go="queue"><b>${qN}</b> in review</button><button data-go="expiring"><b>${expN}</b> expiring in 45 days</button><button data-go="expiring"><b>${exdN}</b> expired, still in Drive</button><button data-go="adminuploads"><b>${S.otherUploads.length}</b> advisor uploads waiting</button><button data-go="analytics"><b>${LOG.length}</b> downloads in 30 days</button></div>`:'';
+ return`${proto()}<header class="page-head"><p class="eyebrow">${isAdmin()?'Admin':'Advisor portal'}</p>
+  <h1 class="display">Content Library</h1><p class="greet">${g}, ${me.name}.</p>
+  <p class="lede">${isAdmin()?'Everything in the library, including drafts and items in review. Advisors only see Published assets.':'Approved marketing and client materials, ready to use.'}</p>
+  <p class="today">Today · ${TODAY.toLocaleDateString('en-US',{month:'long',day:'numeric'})} <span>— ${P.filter(a=>advisorVisible(a)).length} approved assets · ${newest.length} new this week · synced from Google Drive 4 min ago</span></p>${attn}</header>
+ <section class="sec" style="margin-top:0"><div class="sec-h"><div><h2>Featured collections</h2><p>Curated sets for common conversations.</p></div><button class="lnk" data-go="collections">View all collections</button></div>
+  <div class="cgrid">${COLL.slice(0,3).map(c=>ccard(c,P.filter(a=>a.co.includes(c.id)))).join('')}</div></section>
+ <section class="sec"><div class="sec-h"><div><h2>New this week</h2><p>Published or updated in the last 14 days.</p></div><button class="lnk" data-go="new">See all new</button></div><div class="grid four">${newest.map(card).join('')}</div></section>
+ <section class="sec"><div class="sec-h"><div><h2>Most popular</h2><p>Most downloaded by advisors across Farther.</p></div><button class="lnk" data-go="popular">See top 16</button></div><div class="grid four">${popular.map(card).join('')}</div></section>
+ ${myDl.length?`<section class="sec"><div class="sec-h"><div><h2>Recently downloaded</h2><p>Your last few downloads.</p></div><button class="lnk" data-go="downloads">My downloads</button></div><div class="grid four">${myDl.map(card).join('')}</div></section>`:''}
+ <div class="help-band"><div><h3>Can't find what you need?</h3><p>Send a request to the marketing team. It opens a ticket in HubSpot and you can track it here.</p></div><button class="btn" data-go="requests">${ic('plus',16)}Request an asset</button></div>`;
+}
+function vLibrary(){
+ const scope=scopeItems(),items=applyFilters(scope);let eb='Library',title='All assets',sub='',crumbs='';
+ if(S.view==='folder'){const f=FOLDERS.find(f=>f.id===S.folder);title=S.sub||f.name;crumbs=`<div class="crumbs"><button data-go="all">Library</button>/${S.sub?`<button data-folder="${f.id}" data-noexpand="1">${f.name}</button>/<span>${esc(S.sub)}</span>`:`<span>${f.name}</span>`}</div>`;sub=''}
+ if(S.view==='new'){title='New this week';sub='Assets published or updated in the last 14 days.'}
+ if(S.view==='popular'){title='Most popular';sub='The 16 most downloaded assets across all advisors.'}
+ if(S.view==='collection'){const c=COLL.find(c=>c.id===S.collection);eb='Collection';title=esc(c.name);sub=esc(c.desc)}
+ if(S.view==='mycoll'){const c=S.mycolls.find(c=>c.id===S.mycoll);eb='My collection';title=esc(c.name);sub='Only you can see this collection.'}
+ if(S.view==='all'&&S.q){title='Search results'}
+ const extra=(S.view==='collection'||S.view==='mycoll')&&scope.length?`<div class="dr-actions"><button class="btn primary" data-act="selall">${ic('check',16)}Add all ${scope.length} to selections</button></div>`:'';
+ return`${proto()}<header class="page-head">${crumbs||`<p class="eyebrow">${eb}</p>`}<h1 class="h1s">${title}</h1>${sub?`<p class="lede">${sub}</p>`:''}${extra}</header><div id="tbWrap">${toolbar(scope,items.length)}</div><div id="results">${results(items)}</div>`;
+}
+function vCollections(){const P=pool();return`${proto()}${head('Library','Collections','Curated by the marketing team. Each collection pulls from the same approved files in Drive, so there is never a second copy.')}
+ <div class="cgrid">${COLL.map(c=>ccard(c,P.filter(a=>a.co.includes(c.id)))).join('')}</div>
+ <section class="sec"><div class="sec-h"><div><h2>My collections</h2><p>Your own groupings, like a client review or a prospect type.</p></div><button class="lnk" data-act="newcoll">+ New collection</button></div>
+ <div class="cgrid">${S.mycolls.map(c=>ccard(c,c.items.map(byId).filter(a=>P.includes(a)),true)).join('')}</div></section>`}
+function vMyColls(){const P=pool();return`${proto()}${head('My library','My collections','Group assets for a client, a meeting or a prospect type. Only you can see these.')}
+ <div class="dr-actions" style="margin:-8px 0 22px"><button class="btn primary" data-act="newcoll">${ic('plus',16)}New collection</button></div>
+ <div class="cgrid">${S.mycolls.map(c=>ccard(c,c.items.map(byId).filter(a=>P.includes(a)),true)).join('')}</div>`}
+function vSelections(){
+ const items=[...S.sel].map(byId).filter(Boolean);
+ if(!items.length)return`${proto()}${head('My library','My selections','Collect assets here, then download them together.')}<div class="empty"><h3>No assets selected</h3><p>Hover any asset and press + to add it. Selections stay here until you download or clear them.</p><button class="btn primary" data-go="all">Browse the library</button></div>`;
+ const client=items.filter(a=>a.au==='client').length;
+ return`${proto()}${head('My library','My selections','Collect assets here, then download them together.')}
+ <div class="cols side-r"><div class="list">${items.map(a=>`<div class="srow">${miniThumb(a)}<div class="grow"><b>${esc(a.t)}</b><span class="meta">${esc(a.ty)} · ${esc(a.fm)} · ${esc(a.size)}</span></div>${audTag(a)}<button class="btn icon sm" data-sel="${a.id}" aria-label="Remove">${ic('x',16)}</button></div>`).join('')}</div>
+ <div class="panel"><h3>Download ${items.length} ${items.length===1?'asset':'assets'}</h3><p>Files come straight from Google Drive as one .zip. ${client?`${client} ${client===1?'is':'are'} client-ready and include ${client===1?'its':'their'} required disclosures.`:''}</p>
+  <label class="ack"><input type="checkbox" id="ack">I'll use these materials as approved. I won't edit the content or remove disclosures.</label>
+  <button class="btn primary" id="dlAll" data-act="dlall" disabled>${ic('download',16)}Download all (.zip)</button>
+  <p class="note"><button class="lnk" data-act="clearsel">Clear selections</button></p></div></div>`;
+}
+function vSimpleList(title,sub,items,emptyMsg){return`${proto()}${head('My library',title,sub)}${items.length?`<div class="grid">${items.map(card).join('')}</div>`:`<div class="empty"><h3>Nothing here yet</h3><p>${emptyMsg}</p><button class="btn primary" data-go="all">Browse the library</button></div>`}`}
+function vDownloads(){const rows=S.downloads.map(d=>({...d,a:byId(d.id)})).filter(r=>r.a);
+ return`${proto()}${head('My library','My downloads','Every file you have downloaded. If an asset is updated or expires after you downloaded it, you will see it flagged here.')}
+ <div class="tbl"><table><thead><tr><th></th><th>Asset</th><th>Downloaded</th><th>Version</th><th>Current status</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>{const s=statusOf(r.a),newer=r.a.up>r.at;return`<tr data-open="${r.a.id}"><td>${miniThumb(r.a)}</td><td class="t-title">${esc(r.a.t)}<br><span class="meta">${esc(r.a.ty)} · ${esc(r.a.fm)}</span></td><td class="tnum">${fmt(r.at)}</td><td class="tnum">v${esc(r.a.v)}</td><td>${s==='Expiring'?`<span class="tag warn">Expires ${fmtS(r.a.ex)}</span>`:s==='Expired'?`<span class="tag bad">Expired. Stop using</span>`:newer?`<span class="tag warn">Newer version available</span>`:`<span class="tag ok">Current</span>`}</td><td><button class="btn sm" data-act="download:${r.a.id}">${ic('download',14)}Again</button></td></tr>`}).join('')}
+ </tbody></table></div>`}
+function vUploads(){
+ return`${proto()}${head('My library','My uploads','Upload your own materials for Compliance review. Your uploads stay private to you until they are approved.')}
+ <div class="cols side-r"><div class="stack"><div class="list">${S.myUploads.map(u=>`<div class="srow"><div class="grow"><b>${esc(u.name)}</b><span class="meta">Submitted ${fmt(u.sub)}${u.note?` · ${esc(u.note)}`:''}</span></div>${pill(u.status)}</div>`).join('')}</div></div>
+ <div class="panel"><h3>Submit a file for review</h3><p>Required details travel with the file so Compliance can review it once.</p>
+  <form id="upForm" class="form" style="grid-template-columns:1fr">
+   <label class="drop" for="upFile">${ic('upload',26)}<b>Choose a file</b><span id="upName">PDF, DOCX, PPTX, PNG or MP4</span><input id="upFile" type="file" hidden></label>
+   <label class="field">Purpose<input id="upPurpose" placeholder="e.g. Seminar handout for local CPAs" required></label>
+   <label class="field">Audience<select id="upAud"><option>Clients and prospects</option><option>Advisor use only</option><option>Centers of influence (CPAs, attorneys)</option></select></label>
+   <label class="field">Needed by<input id="upDate" type="date"></label>
+   <button class="btn primary" type="submit">${ic('upload',16)}Submit for review</button>
+  </form></div></div>`;
+}
+function vRequests(){
+ const sla={High:'48 hours',Medium:'5 business days',Low:'No SLA'};
+ return`${proto()}${head('Support','Request an asset','Need something that isn’t in the library? Your request goes to the marketing team as a HubSpot ticket.',`<p style="margin:14px 0 0"><span class="hs"><i></i>Connected to HubSpot · Advisor Marketing Requests pipeline</span></p>`)}
+ <div class="cols"><div class="panel"><h3>New request</h3><p>Priority sets the turnaround target.</p>
+  <form id="reqForm" class="form">
+   <label class="field full">What do you need?<input id="reqTitle" required placeholder="e.g. Estate planning deck for a client workshop"></label>
+   <label class="field">Asset type<select id="reqType"><option>Presentation</option><option>One-pager</option><option>Flyer / event</option><option>Email template</option><option>Social post</option><option>Customize an existing asset</option><option>Other</option></select></label>
+   <label class="field">Audience<select id="reqAud"><option>Clients and prospects</option><option>Advisor use only</option><option>Centers of influence</option></select></label>
+   <label class="field">Priority<select id="reqPri"><option value="High">High (48 hours)</option><option value="Medium" selected>Medium (5 business days)</option><option value="Low">Low (no SLA)</option></select></label>
+   <label class="field">Needed by<input id="reqDate" type="date"></label>
+   <label class="field full">Details<textarea id="reqDesc" placeholder="Who it's for, key points, any existing asset to start from"></textarea></label>
+   <div class="full"><button class="btn primary" type="submit">${ic('inbox',16)}Submit request</button></div>
+  </form></div>
+ <div class="stack"><div class="tbl"><table><thead><tr><th>Ticket</th><th>Request</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+  ${S.requests.map(r=>`<tr><td class="mono">#${esc(r.id)}</td><td class="t-title" style="min-width:180px">${esc(r.title)}<br><span class="meta">${esc(r.type)} · Submitted ${fmt(r.sub)}</span></td><td>${esc(r.pri)}<br><span class="meta">${sla[r.pri]}</span></td><td>${pill(r.status)}</td></tr>`).join('')}
+ </tbody></table></div><p class="note">Status syncs back from HubSpot. Ticket numbers here are samples.</p></div></div>`;
+}
+
+/* ----- admin ----- */
+function vAnalytics(){
+ const vis=ASSETS.filter(advisorVisible),tot=ASSETS.reduce((s,a)=>s+a.dl,0);
+ const active=new Set(LOG.map(e=>e.who)).size;const zero=vis.filter(a=>!LOG.some(e=>e.aid===a.id));
+ const top=[...vis].map(a=>({a,s:assetStats(a)})).sort((x,y)=>y.s.d30-x.s.d30).slice(0,10);const max=top[0]?top[0].s.d30:1;
+ const leaders=Object.entries(LOG.reduce((m,e)=>(m[e.who]=(m[e.who]||0)+1,m),{})).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ return`${proto()}${head('Admin','Analytics','Who is downloading what, how often, and which assets nobody uses. Every download is logged with the advisor, the asset version and the time.')}
+ <div class="tiles"><div class="tile"><div class="k">Downloads · 30 days</div><div class="v">${num(LOG.length)}</div><div class="s">${num(tot)} all time</div></div>
+  <div class="tile"><div class="k">Active advisors</div><div class="v">${active}</div><div class="s">downloaded at least once in 30 days</div></div>
+  <div class="tile"><div class="k">Top asset</div><div class="v" style="font-size:20px;font-weight:600;line-height:1.25">${esc(top[0].a.t)}</div><div class="s">${top[0].s.d30} downloads in 30 days</div></div>
+  <div class="tile link" data-act="zero"><div class="k">Not downloaded · 30 days</div><div class="v warn">${zero.length}</div><div class="s">published assets with no downloads</div></div></div>
+ <section class="sec"><div class="sec-h"><div><h2>Top assets</h2><p>Last 30 days. Select a row for the full download history.</p></div><label class="fsel"><span>Period</span><select aria-label="Period"><option>Last 30 days</option><option>Last 90 days</option><option>Year to date</option></select></label></div>
+ <div class="tbl"><table><thead><tr><th>Asset</th><th class="num">30 days</th><th class="num">All time</th><th class="num">Advisors</th><th>Last downloaded</th><th>Last revised</th><th>Version</th></tr></thead><tbody>
+ ${top.map(({a,s})=>`<tr data-open="${a.id}"><td class="t-title">${esc(a.t)}<br><span class="meta">${esc(a.ty)} · ${esc(folderOf(a).name)}</span></td><td class="num"><div class="barcell">${s.d30}<span class="bar"><i style="width:${Math.round(s.d30/max*100)}%"></i></span></div></td><td class="num">${num(s.total)}</td><td class="num">${s.uniq}</td><td class="tnum">${s.last?ago(s.last):'—'}</td><td class="tnum">${fmt(a.up)}</td><td class="tnum">v${esc(a.v)}</td></tr>`).join('')}
+ </tbody></table></div></section>
+ <div class="cols sec"><div><div class="sec-h"><div><h2>Recent downloads</h2><p>Live log, newest first.</p></div><button class="lnk" data-act="export">Export CSV</button></div>
+  <div class="tbl"><table><thead><tr><th>Advisor</th><th>Asset</th><th>When</th></tr></thead><tbody>
+  ${LOG.slice(0,10).map(e=>{const a=byId(e.aid);return`<tr data-open="${a.id}"><td><span class="who"><span class="av">${initials(e.who)}</span>${esc(e.who)}</span></td><td>${esc(a.t)}</td><td class="tnum" style="white-space:nowrap">${ago(e.at)}</td></tr>`}).join('')}
+  </tbody></table></div></div>
+ <div><div class="sec-h"><div><h2>Most active advisors</h2><p>Downloads in the last 30 days.</p></div></div>
+  <div class="tbl"><table><thead><tr><th>Advisor</th><th class="num">Downloads</th></tr></thead><tbody>
+  ${leaders.map(([w,n])=>`<tr><td><span class="who"><span class="av">${initials(w)}</span>${esc(w)}</span></td><td class="num">${n}</td></tr>`).join('')}
+  </tbody></table></div><p class="note">Advisor names are fictional samples.</p></div></div>`;
+}
+const STAGES=[['Draft','var(--ink-3)'],['In Review','var(--info)'],['In Compliance','var(--warn)'],['Approved','var(--accent)'],['Published','var(--ok)'],['Expiring','var(--t2)'],['Expired','var(--bad)'],['Retired','var(--line-strong)']];
+function vTracker(){
+ const all=ASSETS,cnt=s=>all.filter(a=>statusOf(a)===s).length;const vis=all.filter(advisorVisible).length;
+ const rows=all.filter(a=>!S.stFilter||statusOf(a)===S.stFilter).sort((a,b)=>STAGES.findIndex(s=>s[0]===statusOf(a))-STAGES.findIndex(s=>s[0]===statusOf(b))||b.up.localeCompare(a.up));
+ return`${proto()}${head('Admin','Status tracker',`Advisors see <strong>${vis} of ${all.length}</strong> assets. Only Published and Expiring assets appear in the advisor portal. Every status change is logged with a date and reviewer.`)}
+ <div class="panel"><h3>Pipeline</h3><p>Draft → In Review (SWAT) → In Compliance → Approved → Published → Expiring → Expired → Retired</p>
+  <div class="pipe">${STAGES.map(([s,c])=>cnt(s)?`<i style="flex:${cnt(s)};background:${c}" title="${s}: ${cnt(s)}"></i>`:'').join('')}</div>
+  <div class="legend">${STAGES.map(([s,c])=>`<button data-stfilter="${s}" aria-pressed="${S.stFilter===s}"><span class="sw" style="background:${c}"></span>${s} <b>${cnt(s)}</b></button>`).join('')}${S.stFilter?'<button data-stfilter="">Show all</button>':''}</div></div>
+ <div class="tbl" style="margin-top:22px"><table><thead><tr><th>Asset</th><th>Owner</th><th>Status</th><th>Version</th><th>Last revised</th><th>Expires</th><th>Advisors see it</th></tr></thead><tbody>
+ ${rows.map(a=>`<tr data-open="${a.id}"><td class="t-title">${esc(a.t)}<br><span class="meta">${esc(a.ty)}</span></td><td>${OWNER[a.f]}</td><td>${pill(statusOf(a))}</td><td class="tnum">v${esc(a.v)}</td><td class="tnum">${fmt(a.up)}</td><td class="tnum">${a.ex?fmt(a.ex):'—'}</td><td>${advisorVisible(a)?'<span class="tag ok">Yes</span>':'<span class="tag">No</span>'}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+function vQueue(){
+ const steps=['Submitted','SWAT review','Design','BD review','Compliance','Publish'],cur={D:0,R:1,C:4,A:5};
+ const items=ASSETS.filter(a=>'DRCA'.includes(a.st)).sort((a,b)=>'ACRD'.indexOf(a.st)-'ACRD'.indexOf(b.st));
+ return`${proto()}${head('Admin','Review queue','Assets moving through SWAT, BD and Compliance review. Compliance reviews each version once. Approved assets publish to advisors in one step.')}
+ ${items.length?`<div class="stack">${items.map(a=>{const c=cur[a.st];return`<div class="panel"><div class="qcard">${miniThumb(a)}<div class="grow"><div class="qhead"><b>${esc(a.t)}</b>${pill(statusOf(a))}</div>
+  <p class="meta">${esc(a.ty)} · v${esc(a.v)} · Owner: ${OWNER[a.f]} · Updated ${fmt(a.up)}</p>
+  <div class="steps">${steps.map((s,i)=>`<div class="step${i<c?' done':i===c?' cur':''}"><i></i>${s}</div>`).join('')}</div>
+  <div class="dr-actions"><button class="btn sm primary" data-act="advance:${a.id}">${a.st==='A'?'Publish to advisors':'Move to '+ST[NEXT[a.st]]}</button><button class="btn sm" data-open="${a.id}">Open details</button></div></div></div></div>`}).join('')}</div>`:`<div class="empty"><h3>Queue is clear</h3><p>Nothing is waiting for review.</p></div>`}`;
+}
+function vExpiring(){
+ const exp=ASSETS.filter(a=>statusOf(a)==='Expiring').sort((a,b)=>a.ex.localeCompare(b.ex)),gone=ASSETS.filter(a=>statusOf(a)==='Expired'&&a.st!=='T');
+ const row=(a,kind)=>`<div class="srow">${miniThumb(a)}<div class="grow"><b>${esc(a.t)}</b><span class="meta">${kind==='exp'?`Expires ${fmt(a.ex)} · in ${days(a.ex)} days · still visible to advisors`:`Expired ${fmt(a.ex)} · hidden from advisors · still in Drive`} · ${num(a.dl)} downloads</span></div>
+  ${kind==='exp'?`<button class="btn sm" data-act="rereview:${a.id}">Start re-review</button><button class="btn sm" data-act="extend:${a.id}">Request extension</button>`:`<button class="btn sm primary" data-act="retire:${a.id}">Retire to archive</button>`}</div>`;
+ return`${proto()}${head('Admin','Expiring soon','Proposed rule: market-dependent content expires 12 months after approval, evergreen content after 24 months. Periods are pending Compliance.')}
+ <div class="sec-h"><div><h2>Expiring in the next 45 days</h2></div></div><div class="list">${exp.map(a=>row(a,'exp')).join('')||'<div class="srow">Nothing expiring soon.</div>'}</div>
+ <div class="sec"><div class="sec-h"><div><h2>Expired</h2><p>Retiring moves the file to “Archive – NOT FOR USE” and removes it from the catalog in the same step.</p></div></div><div class="list">${gone.map(a=>row(a,'gone')).join('')||'<div class="srow">No expired assets left in Drive.</div>'}</div></div>`;
+}
+function vAdminUploads(){
+ const all=[...S.otherUploads,...S.myUploads].filter(u=>u.status!=='Approved for personal use');
+ return`${proto()}${head('Admin','Uploads','Files submitted by advisors and the marketing team. Approved files can be published to the shared library or kept for the submitting advisor only.')}
+ <div class="cols side-r"><div class="tbl"><table><thead><tr><th>File</th><th>Submitted by</th><th>Status</th><th></th></tr></thead><tbody>
+ ${all.map((u,i)=>`<tr><td class="t-title">${esc(u.name)}<br><span class="meta">Submitted ${fmt(u.sub)}</span></td><td><span class="who"><span class="av">${initials(u.by)}</span>${esc(u.by)}</span></td><td>${pill(u.status)}</td><td style="white-space:nowrap"><button class="btn sm" data-act="upok:${esc(u.name)}">Approve</button> <button class="btn sm" data-act="upchg:${esc(u.name)}">Request changes</button></td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="panel"><h3>Add to the library</h3><p>New files land in the Drafts folder in Drive and start at Draft. They stay hidden from advisors until published.</p>
+  <form id="admUp" class="form" style="grid-template-columns:1fr"><label class="drop" for="admFile">${ic('upload',26)}<b>Choose files</b><span id="admName">They’ll be added as Drafts</span><input id="admFile" type="file" multiple hidden></label>
+  <label class="field">Library folder<select id="admFolder">${FOLDERS.map(f=>`<option value="${f.id}">${f.name}</option>`).join('')}</select></label>
+  <label class="field">Audience<select id="admAud"><option value="client">Client-ready</option><option value="advisor">Advisor use only</option></select></label>
+  <button class="btn primary" type="submit">Add as draft</button></form></div></div>`;
+}
+function vSync(){
+ const c=s=>ASSETS.filter(a=>statusOf(a)===s).length;
+ return`${proto()}${head('Admin','Drive sync','Google Drive is the source of truth. The portal keeps a search index of file names, metadata and status, and every preview and download is served from Drive.')}
+ <div class="tiles"><div class="tile"><div class="k">Source</div><div class="v" style="font-size:16px;font-weight:600;line-height:1.35">Shared Drives / Marketing / MARKETING ASSETS</div><div class="s">Read-only service account</div></div>
+  <div class="tile"><div class="k">Last sync</div><div class="v">4 min ago</div><div class="s">Runs every 15 minutes and on Drive change events</div></div>
+  <div class="tile"><div class="k">Files indexed</div><div class="v">${ASSETS.length}</div><div class="s">${c('Published')+c('Expiring')} visible to advisors (sample set)</div></div>
+  <div class="tile"><div class="k">Needs attention</div><div class="v warn">3</div><div class="s">files missing owner or expiry metadata</div></div></div>
+ <div class="dr-actions" style="margin:18px 0 0"><button class="btn primary" data-act="sync">${ic('sync',16)}Sync now</button></div>
+ <section class="sec"><div class="sec-h"><div><h2>Folder mapping</h2><p>How Drive folders appear in the portal.</p></div></div>
+ <div class="tbl"><table><thead><tr><th>Drive folder</th><th>Portal section</th><th>Advisor access</th></tr></thead><tbody>
+  ${FOLDERS.map(f=>`<tr><td class="mono">${esc(f.drive)}</td><td>${f.name}</td><td><span class="tag ok">Published only</span></td></tr>`).join('')}
+  <tr><td class="mono">MARKETING ASSETS / Drafts &amp; Review</td><td>Admin only</td><td><span class="tag">Hidden</span></td></tr>
+  <tr><td class="mono">MARKETING ASSETS / Z_Internal Marketing (Admin Only)</td><td>Not indexed</td><td><span class="tag">Hidden</span></td></tr>
+  <tr><td class="mono">MARKETING ASSETS / Archive – NOT FOR USE</td><td>Not indexed</td><td><span class="tag">Hidden</span></td></tr>
+ </tbody></table></div></section>
+ <section class="sec"><div class="sec-h"><div><h2>Visibility rules</h2></div></div><div class="list">
+  ${['Advisors sign in with Google SSO (farther.com). Drive Viewer access on Published folders acts as a second safety net.','An asset appears to advisors only when its catalog status is Published. Drafts, review items and expired assets are filtered out by the portal.','Expired assets disappear from the advisor view automatically on their expiry date.','Retiring an asset moves the file to Archive – NOT FOR USE and removes the catalog entry in the same step.','Every download is logged with advisor, asset, version and time for analytics and audit.'].map(t=>`<div class="srow">${ic('shield',18)}<div class="grow" style="white-space:normal">${t}</div></div>`).join('')}
+ </div></section>`;
+}
+
+/* ===== drawer ===== */
+function renderDrawer(){
+ const d=$('#drawer'),sc=$('#scrim');
+ if(!S.open){d.classList.remove('on');sc.classList.remove('on');return}
+ const a=byId(S.open),st=statusOf(a),vis=advisorVisible(a),sel=S.sel.has(a.id),fav=S.fav.has(a.id),f=folderOf(a);
+ const rel=pool().filter(x=>x.id!==a.id&&x.co.some(c=>a.co.includes(c))).slice(0,3);
+ const comp=vis?(a.au==='client'?`<div class="comp ok"><b>${ic('shield',18)}Approved for client use</b><p>Use as provided. Don't edit the content or remove the disclosure.</p><div class="disc">Sample disclosure placeholder. Final disclosure language will come from Compliance and must stay attached to this asset wherever it's used.</div></div>`:`<div class="comp"><b>${ic('shield',18)}Advisor use only</b><p>For internal use. Don't share with clients or prospects.</p></div>`)
+  :`<div class="comp warn"><b>${ic('alert',18)}Not visible to advisors</b><p>Status is ${st}. ${st==='Expired'?'This asset passed its expiry date and is hidden from the portal.':'It will appear in the portal once it is Published.'}</p></div>`;
+ const log=(()=>{const L=[];const u=a.up;const add=(n,t,w)=>L.push(`<li><time>${fmtS(addDays(u,n))}</time><span>${t} · <span class="meta">${w}</span></span></li>`);
+  add(-21,'Draft created',OWNER[a.f]);if('RCAPT'.includes(a.st))add(-14,'SWAT review passed','SWAT');if('CAPT'.includes(a.st))add(-10,'BD review cleared','BD review');if('APT'.includes(a.st))add(-2,'Compliance approved v'+esc(a.v),'Compliance');if('PT'.includes(a.st))add(0,'Published to advisors','Marketing Ops');if(st==='Expired')L.push(`<li><time>${fmtS(a.ex)}</time><span>Expired, hidden from advisors · <span class="meta">System</span></span></li>`);if(a.st==='T')L.push(`<li><time>${fmtS(iso(TODAY))}</time><span>Retired to archive · <span class="meta">Marketing Ops</span></span></li>`);return L.reverse().join('')})();
+ const s=assetStats(a);
+ d.innerHTML=`<div class="dr-head"><p class="eyebrow">${esc(f.name)}${a.sub?' / '+esc(a.sub):''}</p><button class="btn icon sm" data-close aria-label="Close">${ic('x',16)}</button></div>
+ <div class="thumb">${thumb(a)}${isAdmin()?`<span class="on-thumb">${pill(st)}</span>`:''}</div>
+ <h2 class="dr-title">${esc(a.t)}</h2>
+ <div class="tags">${audTag(a)}${expTag(a)}<span class="tag">${esc(a.ty)}</span><span class="tag">${esc(a.fm)}</span></div>
+ <div class="dr-actions"><button class="btn primary" data-act="download:${a.id}"${vis?'':' disabled'}>${ic('download',16)}Download ${esc(a.fm)}</button>
+  <button class="btn${sel?' on':''}" data-sel="${a.id}">${ic(sel?'tick':'plus',16)}${sel?'In selections':'Add to selections'}</button>
+  <button class="btn icon${fav?' fav-on':''}" data-fav="${a.id}" aria-label="Favorite" aria-pressed="${fav}">${ic('heart',16)}</button>
+  <button class="btn icon" data-act="copy:${a.id}" aria-label="Copy link">${ic('link',16)}</button></div>
+ <label class="fsel" style="margin-top:6px;width:max-content;max-width:100%"><span>Save to</span><select id="d-save" aria-label="Save to my collection"><option value="">My collection…</option>${S.mycolls.map(c=>`<option value="${c.id}">${esc(c.name)}${c.items.includes(a.id)?' ✓':''}</option>`).join('')}<option value="__new">+ New collection</option></select></label>
+ <section class="dr-sec"><h4>${ic('shield',14)}Compliance</h4>${comp}</section>
+ <section class="dr-sec"><h4>Details</h4><dl class="kv">
+  <dt>Size</dt><dd>${esc(a.size)}</dd><dt>Version</dt><dd>v${esc(a.v)}</dd><dt>Last revised</dt><dd>${fmt(a.up)}</dd>
+  <dt>Approved</dt><dd>${'APT'.includes(a.st)?fmt(addDays(a.up,-2)):'Not yet'}</dd>
+  <dt>Expires</dt><dd>${a.ex?fmt(a.ex):a.f==='brand'?'No expiration (brand asset)':'Set at approval'}</dd>
+  <dt>Owner</dt><dd>${OWNER[a.f]}</dd>
+  <dt>Collections</dt><dd>${a.co.length?a.co.map(c=>`<button class="lnk" data-coll="${c}">${esc(collName(c))}</button>`).join(', '):'—'}</dd>
+  <dt>Review ID</dt><dd class="mono">SAMPLE-2026-${String(a.id).padStart(4,'0')}</dd>
+  ${isAdmin()?`<dt>Drive path</dt><dd class="mono">${esc(f.drive)}${a.sub&&a.f!=='brand'&&a.f!=='sales'?'':''}</dd>`:''}
+ </dl></section>
+ ${isAdmin()?`<section class="dr-sec"><h4><span class="admin-flag">${ic('chart',14)}Admin</span>· Usage</h4>
+  <div class="mstats"><div><b>${num(s.total)}</b><span>downloads all time</span></div><div><b>${s.d30}</b><span>in 30 days</span></div><div><b>${s.uniq}</b><span>unique advisors</span></div></div>
+  ${s.recent.length?`<div class="list">${s.recent.map(e=>`<div class="srow"><span class="who"><span class="av">${initials(e.who)}</span>${esc(e.who)}</span><span class="grow"></span><span class="meta tnum">${ago(e.at)}</span></div>`).join('')}</div>`:'<p class="meta">No downloads yet.</p>'}
+ </section>
+ <section class="dr-sec"><h4><span class="admin-flag">${ic('kanban',14)}Admin</span>· Status &amp; history</h4>
+  <div class="dr-actions" style="margin-top:0"><label class="fsel"><span>Status</span><select id="d-status" aria-label="Change status">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${a.st===k?' selected':''}>${v}</option>`).join('')}</select></label><button class="btn sm" data-act="drive">${ic('ext',14)}Open in Google Drive</button></div>
+  <ul class="log">${log}</ul></section>`:''}
+ ${rel.length?`<section class="dr-sec"><h4>Related assets</h4><div class="related">${rel.map(r=>`<button data-open="${r.id}">${miniThumb(r,'')}<span>${esc(r.t)}</span></button>`).join('')}</div></section>`:''}`;
+ d.classList.add('on');sc.classList.add('on');
+}
+
+/* ===== render ===== */
+function renderMain(){
+ const v=S.view,m=$('#main');let h;
+ if(['all','folder','new','popular','collection','mycoll'].includes(v))h=vLibrary();
+ else h=({home:vHome,collections:vCollections,mycolls:vMyColls,selections:vSelections,
+  favorites:()=>vSimpleList('Favorites','Assets you return to often.',[...S.fav].map(byId).filter(a=>a&&pool().includes(a)),'Press the heart on any asset to save it here.'),
+  recent:()=>vSimpleList('Recently viewed','Assets you opened recently.',S.recent.map(byId).filter(a=>a&&pool().includes(a)),'Open any asset and it will show up here.'),
+  downloads:vDownloads,uploads:vUploads,requests:vRequests,analytics:vAnalytics,tracker:vTracker,queue:vQueue,expiring:vExpiring,adminuploads:vAdminUploads,sync:vSync}[v]||vHome)();
+ m.innerHTML=`<div class="wrap">${h}</div>`;placePop();
+}
+function renderHeader(){
+ $('#roleAdvisor').setAttribute('aria-pressed',S.role==='advisor');$('#roleAdmin').setAttribute('aria-pressed',S.role==='admin');
+ $('#avatar').textContent=ME().ini;
+}
+function renderAll(){renderHeader();renderSide();renderMain();renderDrawer()}
+let tt;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3400)}
+const ADMIN_VIEWS=['analytics','tracker','queue','expiring','adminuploads','sync'];
+function go(v,extra={}){
+ if(v==='brandguide'){S.open=40;S.recent=[40,...S.recent.filter(x=>x!==40)];renderDrawer();return}
+ Object.assign(S,{view:v,folder:null,sub:null,collection:null,mycoll:null,filters:emptyF(),fopen:null,fsearch:{},nav:false,stFilter:''},extra);
+ if(v!=='all'){S.q='';$('#q').value=''}
+ renderSide();renderMain();$('#main').scrollTop=0;
+ tellHost(v);
+}
+/* embedded in Project HQ: report the page shown, and open pages the host's sidebar asks for */
+function tellHost(v){try{if(window.parent!==window)window.parent.postMessage({type:'fcl:view',view:v},location.origin)}catch(err){}}
+const HOST_VIEWS=['home','all','new','popular','collections','selections','mycolls','favorites','recent','downloads','uploads','requests'];
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='fcl:go')return;if(HOST_VIEWS.includes(e.data.view)){if(S.open)closeDrawer();go(e.data.view)}});
+function openAsset(id){S.open=id;S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);renderDrawer()}
+function closeDrawer(){S.open=null;renderDrawer()}
+function refresh(){renderSide();renderMain();if(S.open)renderDrawer()}
+function newColl(seed){const n=S.mycolls.length+1;const c={id:'mc'+Date.now(),name:`New collection ${n}`,items:seed?[seed]:[]};S.mycolls.push(c);toast(`Created “${c.name}”. Rename it from the collection page in the live portal.`);refresh();return c}
+
+/* ===== events ===== */
+document.addEventListener('click',e=>{
+ if(S.fopen&&!e.target.closest('.fwrap')){S.fopen=null;updateLib()}
+ const t=e.target.closest('[data-fopen],[data-fclear],[data-fclose],[data-fall],[data-freset],[data-role],[data-sel],[data-fav],[data-act],[data-close],[data-layout],[data-stfilter],[data-toggle],[data-sub],[data-folder],[data-coll],[data-mycoll],[data-go],[data-open]');
+ if(!t)return;
+ const ds=t.dataset;
+ if(ds.fopen){S.fopen=S.fopen===ds.fopen?null:ds.fopen;updateLib();return}
+ if(ds.fclear){clearF(ds.fclear);S.fopen=null;updateLib();return}
+ if('fclose' in ds){S.fopen=null;updateLib();return}
+ if(ds.fall){const d=FDEF.find(x=>x.k===ds.fall);S.filters[d.k]=fOptions(d,scopeItems()).filter(o=>o.c>0).map(o=>o.v);updateLib();return}
+ if(ds.freset){clearF(ds.freset);updateLib();return}
+ if(ds.role){S.role=ds.role;store.set('role',S.role);if(!isAdmin()&&ADMIN_VIEWS.includes(S.view))S.view='home';S.open=null;renderAll();toast(isAdmin()?'Admin view: drafts, review items and admin tools are visible.':'Advisor view: only Published assets are shown.');return}
+ if(ds.sel){e.stopPropagation();const id=+ds.sel;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);saveSel();refresh();return}
+ if(ds.fav){e.stopPropagation();const id=+ds.fav;S.fav.has(id)?S.fav.delete(id):S.fav.add(id);saveSel();refresh();return}
+ if('close' in ds){closeDrawer();return}
+ if(ds.layout){S.layout=ds.layout;renderMain();return}
+ if('stfilter' in ds){S.stFilter=ds.stfilter;renderMain();return}
+ if(ds.toggle){S.closed.has(ds.toggle)?S.closed.delete(ds.toggle):S.closed.add(ds.toggle);renderSide();return}
+ if(ds.sub){const[f,s]=ds.sub.split('|');go('folder',{folder:f,sub:s});return}
+ if(ds.folder){const f=ds.folder;if(!ds.noexpand){if(S.view==='folder'&&S.folder===f&&!S.sub)S.expanded.has(f)?S.expanded.delete(f):S.expanded.add(f);else S.expanded.add(f)}go('folder',{folder:f});return}
+ if(ds.coll){S.open=null;renderDrawer();go('collection',{collection:ds.coll});return}
+ if(ds.mycoll){go('mycoll',{mycoll:ds.mycoll});return}
+ if(ds.go){if(S.open&&ds.go!=='brandguide')closeDrawer();go(ds.go);return}
+ if(ds.open){openAsset(+ds.open);return}
+ if(ds.act){const[act,arg]=ds.act.split(/:(.*)/s);const a=arg&&/^\d+$/.test(arg)?byId(+arg):null;
+  switch(act){
+   case'clear':S.filters=emptyF();S.fopen=null;S.q='';$('#q').value='';renderMain();break;
+   case'download':a.dl++;S.downloads.unshift({id:a.id,at:iso(TODAY)});toast(`Downloading “${a.t}” (demo). The live portal streams this file from Google Drive and logs the download.`);refresh();break;
+   case'copy':try{navigator.clipboard.writeText(`Farther Content Library · ${a.t}`).then(()=>toast('Link copied (demo).'),()=>toast('Link ready to copy (demo).'))}catch(err){toast('Link ready to copy (demo).')}break;
+   case'selall':scopeItems().forEach(x=>S.sel.add(x.id));saveSel();refresh();toast('Added to your selections.');break;
+   case'dlall':{const n=S.sel.size;[...S.sel].forEach(id=>{byId(id).dl++;S.downloads.unshift({id,at:iso(TODAY)})});toast(`Preparing a .zip of ${n} assets from Google Drive (demo).`);break}
+   case'clearsel':S.sel.clear();saveSel();refresh();break;
+   case'newcoll':newColl();break;
+   case'advance':{const prev=statusOf(a);a.st=NEXT[a.st];if(a.st==='P'&&!a.ex)a.ex=addDays(iso(TODAY),365);a.up=iso(TODAY);toast(`${a.t}: ${prev} → ${statusOf(a)}. Logged with date and reviewer.`);refresh();break}
+   case'retire':a.st='T';toast(`Retired “${a.t}”. Moved to Archive – NOT FOR USE and removed from the catalog.`);refresh();break;
+   case'extend':toast(`Extension request for “${a.t}” sent to Compliance (demo).`);break;
+   case'rereview':a.st='C';toast(`“${a.t}” sent back to Compliance. It's hidden from advisors until re-approved.`);refresh();break;
+   case'upok':case'upchg':{const u=[...S.otherUploads,...S.myUploads].find(u=>u.name===arg);if(u){u.status=act==='upok'?'Approved for personal use':'Changes requested';if(act==='upok'){S.otherUploads=S.otherUploads.filter(x=>x!==u)}}toast(act==='upok'?'Approved. The advisor is notified by email (demo).':'Sent back to the advisor with a request for changes (demo).');refresh();break}
+   case'sync':toast('Synced with Google Drive. 0 new, 2 updated, 0 removed (demo).');break;
+   case'drive':toast('Opens the source file in Google Drive (demo).');break;
+   case'export':toast('Exports the download log as CSV (demo).');break;
+   case'zero':S.view='all';S.sort='pop';renderMain();toast('In the live app this filters to published assets with no downloads in 30 days.');break;
+  }return}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&S.fopen){S.fopen=null;updateLib();return}
+ if(e.key==='Escape'){if(S.open)closeDrawer();else if(S.nav){S.nav=false;renderSide()}}
+ if(e.key==='Enter'&&e.target.matches('[data-open],[data-coll],[data-mycoll]')&&e.target.tagName==='ARTICLE')e.target.click();
+});
+document.addEventListener('change',e=>{
+ const id=e.target.id;
+ if(e.target.dataset.fk){const k=e.target.dataset.fk,v=e.target.value;
+  if(k==='sort'){S.sort=v;S.fopen=null}else if(k==='upd'){S.filters.upd=v;S.fopen=null}
+  else{const arr=S.filters[k],i=arr.indexOf(v);if(e.target.checked){if(i<0)arr.push(v)}else if(i>=0)arr.splice(i,1)}
+  updateLib();return}
+ if(id==='ack'){$('#dlAll').disabled=!e.target.checked;return}
+ if(id==='d-status'){const a=byId(S.open);a.st=e.target.value;toast(`Status set to ${ST[a.st]}. ${advisorVisible(a)?'Advisors can see it.':'Hidden from advisors.'}`);refresh();return}
+ if(id==='d-save'){const v=e.target.value;if(!v)return;const c=v==='__new'?newColl(S.open):S.mycolls.find(c=>c.id===v);if(v!=='__new'&&!c.items.includes(S.open)){c.items.push(S.open);toast(`Saved to “${c.name}”.`)}refresh();return}
+ if(id==='upFile'){$('#upName').textContent=e.target.files[0]?e.target.files[0].name:'PDF, DOCX, PPTX, PNG or MP4';return}
+ if(id==='admFile'){const n=e.target.files.length;$('#admName').textContent=n?`${n} file${n>1?'s':''} ready`:'They’ll be added as Drafts';return}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id==='reqForm'){const r={id:String(4480+S.requests.length),title:$('#reqTitle').value.trim(),type:$('#reqType').value,pri:$('#reqPri').value,status:'Submitted',sub:iso(TODAY)};S.requests.unshift(r);renderMain();toast(`Request submitted. HubSpot ticket #${r.id} created in Advisor Marketing Requests (demo).`)}
+ if(e.target.id==='upForm'){const f=$('#upFile').files[0];S.myUploads.unshift({name:f?f.name:'Untitled upload.pdf',status:'Submitted',sub:iso(TODAY),by:'Jordan Avery',note:$('#upPurpose').value});refresh();toast('Submitted for Compliance review. Only you can see it until it is approved.')}
+ if(e.target.id==='admUp'){const files=[...$('#admFile').files];const names=files.length?files.map(f=>f.name.replace(/\.[^.]+$/,'')):['Untitled draft'];const fid=$('#admFolder').value;
+  names.forEach(n=>{const id=Math.max(...ASSETS.map(a=>a.id))+1;ASSETS.push({id,t:n,f:fid,sub:'',ty:'One-pager',fm:'PDF',au:$('#admAud').value,st:'D',up:iso(TODAY),ex:null,co:[],v:'0.1',size:'—',dl:0})});
+  refresh();toast(`Added ${names.length} draft${names.length>1?'s':''}. In the live app files upload to the Drafts folder in Drive.`)}
+});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;if(!['all','folder','new','popular','collection','mycoll'].includes(S.view)){S.view='all';renderSide()}renderMain()});
+document.addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('fs-')){S.fsearch[e.target.id.slice(3)]=e.target.value;updateLib()}});
+$('#scrim').addEventListener('click',closeDrawer);
+$('#navScrim').addEventListener('click',()=>{S.nav=false;renderSide()});
+$('#menuBtn').innerHTML=ic('menu',18);
+$('#menuBtn').addEventListener('click',()=>{S.nav=!S.nav;renderSide()});
+$('#qIcon').outerHTML=ic('search',18);
+/* theme: light by default, dark on request */
+I.moon='<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/>';
+I.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;store.set('theme',t);const dark=t==='dark';$('#themeBtn').innerHTML=ic(dark?'sun':'moon',18);$('#themeBtn').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode')}
+/* inside Project HQ the host passes ?theme=light|dark so the library follows the app's theme */
+const themeParam=new URLSearchParams(location.search).get('theme');
+setTheme(themeParam==='dark'||themeParam==='light'?themeParam:store.get('theme','light'));
+$('#themeBtn').addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
+renderAll();
+</script>
