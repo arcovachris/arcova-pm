@@ -5,6 +5,7 @@ import AuthGate from "./components/AuthGate";
 import Board from "./components/Board";
 import ResetPassword from "./components/ResetPassword";
 import SharedProjectView from "./components/SharedProjectView";
+import { StandaloneIntakeForm } from "./components/intake/IntakeFormsView";
 
 const DEV_BYPASS_AUTH = import.meta.env.DEV && import.meta.env.VITE_DEV_BYPASS_AUTH === "true";
 const DEV_USER = { id: "dev-user", email: "dev@localhost", user_metadata: { full_name: "Dev User" } };
@@ -55,6 +56,14 @@ export default function App() {
     setSession(null);
     setPendingSignup(null);
   };
+
+  // Direct link to an intake form (/forms/<id>): the form on its own page, outside the app shell.
+  // Submissions are recorded against whoever is signed in here, so the Intake Forms overview shows them.
+  const formMatch = typeof window !== "undefined" && window.location.pathname.match(/^\/forms\/([^/?#]+)/);
+  if (formMatch) {
+    const formUser = DEMO_MODE ? DEMO_USER : session?.user || (DEV_BYPASS_AUTH ? DEV_USER : null);
+    return <StandaloneIntakeForm formId={formMatch[1]} user={formUser} />;
+  }
 
   // Public demo: no login. Everyone lands in the app as the sample admin, on in-memory data.
   if (DEMO_MODE) return <Board user={DEMO_USER} onSignOut={() => {}} />;

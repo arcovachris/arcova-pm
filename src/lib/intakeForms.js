@@ -1,7 +1,7 @@
 // Intake form definitions. Every form is plain data rendered by one shared component
 // (components/intake/IntakeFormsView.jsx), so a form is changed here, never in the UI code.
 //
-// Form:  { id, name, summary, minutes, oneTime, badge, ticket, intro, steps }
+// Form:  { id, name, summary, minutes, oneTime, badge, ticket, intro, steps, shareLink, overview }
 // Step:  { id, title, description, showIf, fields }
 // Field: { id, label, type, required, help, options, allowOther, maxLength, maxSelect, width, showIf }
 //   type: text | email | url | textarea | radio | select | multiselect | checkbox | datetime | file | heading
@@ -86,6 +86,19 @@ export const INTAKE_FORMS = [
     summary: "Everything Advisor Marketing needs for your launch: bio, headshot, profile page details, FAQs and business cards.",
     minutes: 20,
     oneTime: true,
+    // Sent to incoming advisors as a direct link, so it opens on its own branded page
+    // (/forms/onboarding) with this overview at the top instead of inside the app.
+    shareLink: true,
+    overview: {
+      title: "Marketing Onboarding Form",
+      purpose: "Welcome to Farther! This form collects what Advisor Marketing needs to prepare your launch: your bio, headshot, profile page details and business cards.",
+      next: [
+        "Advisor Marketing receives your answers as soon as you submit.",
+        "The team drafts your profile page and Day 1 materials and sends you proofs to approve.",
+        "We will reach out if anything else is needed.",
+      ],
+      contact: "advisormarketingrequests@farther.com",
+    },
     ticket: { titleSuffix: "New Advisor Onboarding Submission", category: "Advisor Onboarding", subType: "Prep Onboarding Materials", priority: "High" },
     intro: "Welcome to Farther!\n\nThis form contains marketing-related onboarding items that are **essential** to your successful launch at Farther, including bios, headshots, business cards, meeting link and related branding elements.\n\nFor any questions related to this form, please reach out to Advisor Marketing at [advisormarketingrequests@farther.com](mailto:advisormarketingrequests@farther.com).",
     steps: [

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FONT, PRIORITY_COLORS } from "../../utils/constants";
-import { useColors } from "../../lib/theme.jsx";
+import { useColors, useTheme } from "../../lib/theme.jsx";
 import { INTAKE_FORMS, getForm, visibleSteps, visibleFields, isQuestion, questionCount, answerText, validateField, OTHER } from "../../lib/intakeForms";
-import { listSubmissions, submissionsFor, saveSubmission, ensureExample, resetSubmissions, submitterFrom } from "../../lib/intakeStore";
+import { listSubmissions, submissionsFor, saveSubmission, ensureExample, resetSubmissions, submitterFrom, loadDraft, saveDraft, clearDraft } from "../../lib/intakeStore";
 
+const fmtSaved = (iso) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const fmtDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 // --- Small text markup: [label](url), **bold**, "- " bullets, blank line = paragraph ---------
@@ -268,6 +269,9 @@ function Field({ field, answers, setAnswer, error }) {
   );
 }
 
+// A form with `shareLink` is sent to people as a direct link and opens on its own page.
+const formLink =(formId) => `/forms/${formId}`;
+
 // --- Landing page --------------------------------------------------------------------------
 
 const linkBtn = (c) => ({ background: "none", border: "none", cursor: "pointer", fontFamily: FONT, fontSize: 12.5, color: c.accent, fontWeight: 500, padding: 0, textDecoration: "underline", textUnderlineOffset: 2 });
@@ -275,6 +279,11 @@ const linkBtn = (c) => ({ background: "none", border: "none", cursor: "pointer",
 function Landing({ user, onOpen, onView, onHistory, refresh }) {
   const c = useColors();
   ensureExample(user);
+  // A form opened through its direct link is filled out in another tab; pick up the result on return.
+  useEffect(() => {
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refresh]);
   const all = listSubmissions();
   const mine = all.filter((s) => s.submitter.email === user?.email);
   const th = { textAlign: "left", fontSize: 11, fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: c.textMuted, padding: "10px 14px", borderBottom: `1px solid ${c.border}` };
@@ -328,7 +337,7 @@ function Landing({ user, onOpen, onView, onHistory, refresh }) {
               ) : (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 4 }}>
                   <span style={{ fontSize: 12, color: c.textMuted }}>Not submitted yet</span>
-                  <Button primary onClick={() => onOpen(form.id)}>Start form</Button>
+                  <Button primary onClick={() => (form.shareLink ? window.open(formLink(form.id), "_blank", "noopener") : onOpen(form.id))}>Start form</Button>
                 </div>
               )}
             </div>
@@ -515,11 +524,20 @@ function Response({ submission, onBack, justSubmitted, onAgain, onHistory }) {
 // them, so a form can be clicked through quickly. Set to true to turn validation back on.
 const ENFORCE_VALIDATION = false;
 
-function FormRunner({ form, user, onBack, onSubmitted }) {
+// `renderHeader(stepIndex)` swaps the in-app title block for a caller's own (the standalone page);
+// `prefillName` is off when the person filling it in is not the signed-in user.
+function FormRunner({ form, user, onBack, onSubmitted, renderHeader, prefillName = true }) {
   const c = useColors();
-  const prefill = submitterFrom(user);
-  const [answers, setAnswers] = useState({ first_name: prefill.firstName, last_name: prefill.lastName });
-  const [stepIndex, setStepIndex] = useState(0);
+  const blank = () => {
+    if (!prefillName) return {};
+    const prefill = submitterFrom(user);
+    return { first_name: prefill.firstName, last_name: prefill.lastName };
+  };
+  // Saved progress, if any, is picked up when the form opens.
+  const [draft, setDraft] = useState(() => loadDraft(form.id, user));
+  const [answers, setAnswers] = useState(() => draft?.answers || blank());
+  const [stepIndex, setStepIndex] = useState(draft?.stepIndex || 0);
+  const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState({});
   const topRef = useRef(null);
 
@@ -532,6 +550,7 @@ function FormRunner({ form, user, onBack, onSubmitted }) {
 
   const setAnswer = (id, value) => {
     setAnswers((prev) => ({ ...prev, [id]: value }));
+    setDirty(true);
     setErrors((prev) => (prev[id.replace("__other", "")] ? { ...prev, [id.replace("__other", "")]: "" } : prev));
   };
   const goTo = (i) => { setErrors({}); setStepIndex(i); topRef.current?.scrollIntoView({ block: "start" }); };
@@ -565,14 +584,18 @@ function FormRunner({ form, user, onBack, onSubmitted }) {
   return (
     <div ref={topRef} style={{ maxWidth: 760, margin: "0 auto", fontFamily: FONT, display: "flex", flexDirection: "column", gap: 16 }}>
       <style>{GRID_CSS}</style>
-      <div><BackLink onClick={onBack} c={c} /></div>
-      <div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0, color: c.text }}>{form.name}</h1>
-          {form.badge && <Chip tone="warn">{form.badge}</Chip>}
-        </div>
-        {index === 0 && <RichText text={form.intro} style={{ fontSize: 13.5, color: c.textSecondary, marginTop: 10 }} />}
-      </div>
+      {renderHeader ? renderHeader(index) : (
+        <>
+          <div><BackLink onClick={onBack} c={c} /></div>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0, color: c.text }}>{form.name}</h1>
+              {form.badge && <Chip tone="warn">{form.badge}</Chip>}
+            </div>
+            {index === 0 && <RichText text={form.intro} style={{ fontSize: 13.5, color: c.textSecondary, marginTop: 10 }} />}
+          </div>
+        </>
+      )}
 
       <div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: c.textSecondary, marginBottom: 6 }}>
@@ -602,11 +625,21 @@ function FormRunner({ form, user, onBack, onSubmitted }) {
         </div>
       )}
 
+      {draft && (
+        <div role="status" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "10px 14px", borderRadius: 8, background: c.badgeActiveBg, fontSize: 13, color: c.text }}>
+          <span>
+            <strong style={{ fontWeight: 600 }}>{dirty ? "You have unsaved changes." : "Progress saved."}</strong>{" "}
+            Last saved {fmtSaved(draft.savedAt)}. You can close this page and come back to the same link to continue.
+          </span>
+          <button onClick={() => { clearDraft(form.id, user); setDraft(null); setAnswers(blank()); setDirty(false); goTo(0); }} style={linkBtn(c)}>Start over</button>
+        </div>
+      )}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
         <span style={{ fontSize: 12, color: c.textMuted }}>
           {!reviewing && <><span style={{ color: c.accentRed }}>*</span> Required{!ENFORCE_VALIDATION && " (not enforced in this demo)"}</>}
         </span>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <Button onClick={() => { setDraft(saveDraft(form.id, user, answers, index)); setDirty(false); }}>Save progress</Button>
           {index > 0 && <Button onClick={() => goTo(index - 1)}>Back</Button>}
           {reviewing ? <Button primary onClick={submit}>Submit</Button> : <Button primary onClick={next}>{index === steps.length - 1 ? "Review answers" : "Next"}</Button>}
         </div>
@@ -620,6 +653,7 @@ function FormRunner({ form, user, onBack, onSubmitted }) {
 export default function IntakeFormsView({ user }) {
   const [screen, setScreen] = useState({ name: "list" });
   const [, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
   const home = () => setScreen({ name: "list" });
 
   if (screen.name === "form") {
@@ -642,7 +676,126 @@ export default function IntakeFormsView({ user }) {
         onAgain={() => open(submission.formId)} onHistory={() => history(submission.formId)} />;
     }
   }
-  return <Landing user={user} refresh={() => setTick((n) => n + 1)} onHistory={history}
+  return <Landing user={user} refresh={refresh} onHistory={history}
     onOpen={(formId) => setScreen({ name: "form", formId, run: Date.now() })}
     onView={(id) => setScreen({ name: "response", id })} />;
+}
+
+// --- Standalone page (direct link) ---------------------------------------------------------
+
+// The form as an advisor sees it from a shared link: no app navigation, a branded banner, an
+// overview of what the form is and what happens next, then the same form, review and summary.
+export function StandaloneIntakeForm({ formId, user }) {
+  const c = useColors();
+  const form = getForm(formId);
+  const [submission, setSubmission] = useState(() => (form?.oneTime ? submissionsFor(form.id, user?.email || "")[0] || null : null));
+  const [logoOk, setLogoOk] = useState(true);
+  const { dark } = useTheme();
+  const vars = { "--card-bg": c.bgCard, "--card-hover": c.bgCardHover, "--border": c.border, "--border-subtle": c.borderSubtle, "--text": c.text, "--text-secondary": c.textSecondary, "--text-muted": c.textMuted, "--bg": c.bg, "--bg-input": c.bgInput };
+  const card = { background: c.bgCard, border: `1px solid ${c.border}`, borderRadius: 12 };
+  const overview = form?.overview || {};
+  const title = overview.title || form?.name;
+
+  // Deep teal band with the logo on the left and soft rings on the right.
+  const banner = (
+    <div style={{ position: "relative", overflow: "hidden", borderRadius: 14, padding: "30px 32px", background: "linear-gradient(135deg, #10242b 0%, #1c444c 55%, #2f6b73 100%)", display: "flex", alignItems: "center", gap: 20, minHeight: 190, boxSizing: "border-box" }}>
+      <svg aria-hidden="true" width="520" height="320" viewBox="0 0 420 260" fill="none" style={{ position: "absolute", right: -90, top: -65, pointerEvents: "none" }}>
+        {[60, 105, 150, 195, 240].map((r) => <circle key={r} cx="300" cy="130" r={r} stroke="#ffffff" strokeOpacity={0.1} strokeWidth="1.2" />)}
+        <circle cx="300" cy="130" r="26" fill="#ffffff" fillOpacity="0.07" />
+      </svg>
+      {logoOk
+        ? <img src="/brand/logo-light.svg" alt="Farther" onError={() => setLogoOk(false)} style={{ height: 38, width: "auto", position: "relative" }} />
+        : <span style={{ color: "#fff", fontSize: 28, fontWeight: 600, letterSpacing: "-0.01em", position: "relative" }}>Farther</span>}
+      <span style={{ width: 1, height: 40, background: "rgba(255,255,255,0.3)", position: "relative" }} />
+      <div style={{ position: "relative", color: "#fff" }}>
+        <div style={{ fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", opacity: 0.75 }}>Advisor Marketing</div>
+        <div style={{ fontSize: 19, fontWeight: 500, marginTop: 3 }}>{title || "Intake form"}</div>
+      </div>
+    </div>
+  );
+  const shell = (children) => (
+    <div style={{ minHeight: "100vh", background: c.bg, color: c.text, fontFamily: FONT, padding: "20px 16px 56px", boxSizing: "border-box", ...vars }}>
+      <div style={{ maxWidth: 760, margin: "0 auto", display: "flex", flexDirection: "column", gap: 16 }}>
+        {banner}
+        {children}
+        {overview.contact && (
+          <div style={{ textAlign: "center", fontSize: 12.5, color: c.textMuted, marginTop: 8 }}>
+            Questions about this form? <a href={`mailto:${overview.contact}`} style={{ color: c.accent }}>{overview.contact}</a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+  const nextSteps = overview.next?.length > 0 && (
+    <ol style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 4, fontSize: 13.5, color: c.textSecondary, lineHeight: 1.5 }}>
+      {overview.next.map((line) => <li key={line}>{line}</li>)}
+    </ol>
+  );
+
+  if (!form) {
+    return shell(
+      <div style={{ ...card, padding: 24 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 6px" }}>This form is not available</h1>
+        <div style={{ fontSize: 13.5, color: c.textSecondary }}>The link may be out of date. Please check with Advisor Marketing for the current one.</div>
+      </div>,
+    );
+  }
+
+  if (submission) {
+    const first = submission.submitter.firstName;
+    return shell(
+      <>
+        <div style={{ ...card, padding: "22px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+            <span style={{ width: 34, height: 34, borderRadius: 17, background: c.badgeActiveBg, color: c.accent, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+            </span>
+            <h1 style={{ fontSize: 24, fontWeight: 600, margin: 0 }}>{first ? `Thank you, ${first}.` : "Thank you."} Your form is submitted.</h1>
+          </div>
+          <div style={{ fontSize: 13.5, color: c.textSecondary }}>{title} was received on {fmtDate(submission.submittedAt)}. There is nothing else you need to do right now.</div>
+          {nextSteps && (
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>What happens next</div>
+              {nextSteps}
+            </div>
+          )}
+        </div>
+        <div style={{ fontSize: 14, fontWeight: 600, marginTop: 6 }}>Your answers</div>
+        <AnswerSummary form={form} answers={submission.answers} />
+      </>,
+    );
+  }
+
+  const fact = (value, label) => (
+    <div style={{ flex: "1 1 150px", padding: "10px 14px", borderRadius: 8, background: c.bgCard }}>
+      <div style={{ fontSize: 15, fontWeight: 600 }}>{value}</div>
+      <div style={{ fontSize: 12, color: c.textSecondary, marginTop: 1 }}>{label}</div>
+    </div>
+  );
+  const header = (index) => (index === 0 ? (
+    <div style={{ borderRadius: 12, background: dark ? "#111d20" : "#eef3f4", padding: "22px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
+      <div>
+        <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: c.accent, marginBottom: 8 }}>Instructions</div>
+        <div style={{ fontSize: 14, color: c.textSecondary, lineHeight: 1.55 }}>{overview.purpose || form.summary}</div>
+        {overview.contact && (
+          <div style={{ fontSize: 14, color: c.textSecondary, lineHeight: 1.55, marginTop: 6 }}>
+            Questions about this form? Email <a href={`mailto:${overview.contact}`} style={{ color: c.accent, fontWeight: 500 }}>{overview.contact}</a>.
+          </div>
+        )}
+      </div>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {fact(`About ${form.minutes} minutes`, "to complete")}
+        {fact(`Up to ${questionCount(form)} questions`, "fewer if some do not apply")}
+        {fact("Save and come back", "use Save progress at any step")}
+      </div>
+      {nextSteps && (
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>After you submit</div>
+          {nextSteps}
+        </div>
+      )}
+    </div>
+  ) : null);
+
+  return shell(<FormRunner form={form} user={user} prefillName={false} renderHeader={header} onSubmitted={setSubmission} />);
 }
