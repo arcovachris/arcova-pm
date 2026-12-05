@@ -64,15 +64,30 @@ export function stageColor(status, c) {
   return status === "complete" ? GREEN : status === "active" ? c.accentBlue : status === "held" ? c.accentAmber : c.textMuted;
 }
 
+// The decision a person made, spelled out and coloured by outcome, so it reads at a glance.
+export function DecisionChip({ rec, waiting, inline }) {
+  const c = useColors();
+  if (rec.role !== "approver") return null;
+  const dec = rec.decision ? DECISIONS[rec.decision] : null;
+  if (!dec && !(waiting && rec.sentAt)) return null;
+  const col = dec ? toneColor(dec.tone, c) : c.textMuted;
+  const mark = !dec ? "" : dec.approving ? "✓ " : rec.decision === "rejected" ? "✕ " : "↺ ";
+  return (
+    <span title={dec ? `${dec.label} · ${fmt(rec.decidedAt)}` : "No decision yet"} style={{ display: "inline-block", marginTop: inline ? 0 : 4, marginRight: inline ? 6 : 0, flexShrink: 0, padding: "2px 8px", borderRadius: 999, fontFamily: FONT, fontSize: 11, fontWeight: 600, whiteSpace: "nowrap", color: dec ? "#fff" : col, background: dec ? col : "transparent", border: `1px ${dec ? "solid" : "dashed"} ${dec ? col : c.border}` }}>
+      {mark}{dec ? dec.label : "Awaiting decision"}
+    </span>
+  );
+}
+
 // Per-stage recipient list with trackers: the "who has it, who's done" view.
 export function StageTracker({ proof, compact }) {
   const c = useColors();
   return (
-    <div style={{ display: "grid", gridTemplateColumns: compact ? "1fr" : "repeat(auto-fit, minmax(230px, 1fr))", gap: 10 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 10 }}>
       {proof.stages.map((st, i) => {
         const col = stageColor(st.status, c);
         return (
-          <div key={st.id} style={{ border: `1px solid ${c.border}`, borderTop: `3px solid ${col}`, borderRadius: 8, padding: "10px 12px", background: c.bg, opacity: st.status === "pending" ? 0.7 : 1 }}>
+          <div key={st.id} style={{ border: `1px solid ${c.border}`, borderRadius: 8, padding: "10px 12px", background: c.bg, opacity: st.status === "pending" ? 0.7 : 1 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8, gap: 8 }}>
               <div style={{ fontSize: 12.5, fontWeight: 600, color: c.text }}>Stage {i + 1} · {st.name}</div>
               <div style={{ fontSize: 11, fontWeight: 600, color: col, whiteSpace: "nowrap" }}>{st.carriedFrom ? `Approved on V${st.carriedFrom}` : stageStatusLabel[st.status]}</div>
@@ -83,8 +98,10 @@ export function StageTracker({ proof, compact }) {
                   <Avatar userId={rec.userId} size={22} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12.5, color: c.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{person(rec.userId).name}</div>
-                    <div style={{ fontSize: 10.5, color: c.textMuted }}>{rec.role === "approver" ? "Reviewer & approver" : "Reviewer"}{rec.decision ? ` · ${DECISIONS[rec.decision].short}` : ""}</div>
+                    <div style={{ fontSize: 10.5, color: c.textMuted }}>{rec.role === "approver" ? "Reviewer & approver" : "Reviewer"}</div>
+                    {compact && <DecisionChip rec={rec} waiting={st.status === "active" || st.status === "held"} />}
                   </div>
+                  {!compact && <DecisionChip rec={rec} inline waiting={st.status === "active" || st.status === "held"} />}
                   <SOCD rec={rec} />
                 </div>
               ))}

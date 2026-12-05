@@ -349,14 +349,23 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
               ) : myTurn ? (
                 <>
                   <div style={{ ...sectionLabel, marginBottom: 8 }}>Your decision · Stage {hit.stageIndex + 1} ({hit.stage.name})</div>
+                  {hit.rec.decision && (() => {
+                    const col = toneColor(DECISIONS[hit.rec.decision].tone, c);
+                    return (
+                      <div role="status" style={{ padding: "9px 12px", borderRadius: 8, background: `${col}1c`, border: `1px solid ${col}`, marginBottom: 10 }}>
+                        <div style={{ fontSize: 11, color: c.textSecondary }}>You decided {ago(hit.rec.decidedAt)}</div>
+                        <div style={{ fontSize: 14.5, fontWeight: 700, color: col }}>{DECISIONS[hit.rec.decision].label}</div>
+                      </div>
+                    );
+                  })()}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
                     {Object.entries(DECISIONS).map(([key, d]) => {
                       const on = (choice ?? hit.rec.decision) === key;
                       const col = toneColor(d.tone, c);
-                      return <button key={key} title={DECISION_HELP[key]} onClick={() => setChoice(key)} style={{ padding: "8px 6px", borderRadius: 8, border: `1.5px solid ${on ? col : c.border}`, background: on ? `${col}1c` : c.bgCard, color: on ? col : c.text, fontFamily: FONT, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>{d.label}</button>;
+                      return <button key={key} title={DECISION_HELP[key]} onClick={() => setChoice(key)} style={{ padding: "8px 6px", borderRadius: 8, border: `1.5px solid ${on ? col : c.border}`, background: on ? col : c.bgCard, color: on ? "#fff" : c.text, fontFamily: FONT, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }} aria-pressed={on}>{on ? "✓ " : ""}{d.label}</button>;
                     })}
                   </div>
-                  <div style={{ fontSize: 11.5, color: c.textMuted, margin: "8px 0", minHeight: 16 }}>{choice ? DECISION_HELP[choice] : hit.rec.decision ? `You selected ${DECISIONS[hit.rec.decision].label} ${ago(hit.rec.decidedAt)}. You can change it while this stage is open.` : "Finish your comments, then choose a decision."}</div>
+                  <div style={{ fontSize: 11.5, color: c.textMuted, margin: "8px 0", minHeight: 16 }}>{choice ? DECISION_HELP[choice] : hit.rec.decision ? "You can change your decision while this stage is open." : "Finish your comments, then choose a decision."}</div>
                   <Btn primary disabled={!choice || choice === hit.rec.decision} style={{ width: "100%" }} onClick={() => { setDecision(proof.id, persona, choice); setChoice(null); }}>Submit decision</Btn>
                 </>
               ) : isOwner ? (
@@ -376,7 +385,15 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
               ) : hit?.rec.role === "reviewer" ? (
                 <div style={{ fontSize: 12.5, color: c.textSecondary, lineHeight: 1.5 }}>You're a <strong>reviewer</strong> on this proof. Leave comments; no decision is needed from you.</div>
               ) : (
-                <div style={{ fontSize: 12.5, color: c.textSecondary, lineHeight: 1.5 }}>Your stage is complete. Your decision: <strong>{hit?.rec.decision ? DECISIONS[hit.rec.decision].label : "none"}</strong>.</div>
+                <div style={{ fontSize: 12.5, color: c.textSecondary, lineHeight: 1.5 }}>
+                  Your stage is complete.
+                  {hit?.rec.decision ? (
+                    <div role="status" style={{ marginTop: 8, padding: "9px 12px", borderRadius: 8, background: `${toneColor(DECISIONS[hit.rec.decision].tone, c)}1c`, border: `1px solid ${toneColor(DECISIONS[hit.rec.decision].tone, c)}` }}>
+                      <div style={{ fontSize: 11, color: c.textSecondary }}>You decided {ago(hit.rec.decidedAt)}</div>
+                      <div style={{ fontSize: 14.5, fontWeight: 700, color: toneColor(DECISIONS[hit.rec.decision].tone, c) }}>{DECISIONS[hit.rec.decision].label}</div>
+                    </div>
+                  ) : " You were not asked for a decision."}
+                </div>
               )}
             </div>
           </div>

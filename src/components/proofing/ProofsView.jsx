@@ -84,7 +84,7 @@ export default function ProofsView({ projects = [], focus, onFocusHandled }) {
           const toggle = (e) => { e.stopPropagation(); setOverrides((o) => ({ ...o, [p.id]: !expanded })); };
           const chevron = <button onClick={toggle} aria-label={expanded ? "Condense" : "Expand"} title={expanded ? "Condense" : "Expand"} style={{ background: "none", border: "none", cursor: "pointer", color: c.textMuted, fontSize: 14, padding: "0 4px", lineHeight: 1 }}>{expanded ? "\u25BE" : "\u25B8"}</button>;
           if (!expanded) return (
-            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, background: c.bgCard, border: `1px solid ${c.border}`, borderLeft: `3px solid ${waiting ? c.accentAmber : p.status === "approved" ? GREEN : c.border}`, borderRadius: 10, padding: "10px 14px" }}>
+            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, background: c.bgCard, border: `1px solid ${c.border}`, borderRadius: 10, padding: "10px 14px" }}>
               {chevron}
               <VersionBadge n={p.version} size={12} />
               <h3 onClick={() => setOpenId(p.id)} style={{ fontSize: 15, margin: 0, color: c.text, cursor: "pointer", flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.title}</h3>
@@ -94,7 +94,7 @@ export default function ProofsView({ projects = [], focus, onFocusHandled }) {
             </div>
           );
           return (
-            <div key={p.id} style={{ background: c.bgCard, border: `1px solid ${c.border}`, borderLeft: `3px solid ${waiting ? c.accentAmber : p.status === "approved" ? GREEN : c.border}`, borderRadius: 10, padding: "14px 16px" }}>
+            <div key={p.id} style={{ background: c.bgCard, border: `1px solid ${c.border}`, borderRadius: 10, padding: "14px 16px" }}>
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
