@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { FONT } from "../utils/constants";
 import { useTheme, useColors } from "../lib/theme.jsx";
 
@@ -11,12 +11,27 @@ const NAV_ITEMS = [
   { id: "workflows", label: "Workflows", icon: "M6 3v6m0 0a3 3 0 100 6 3 3 0 000-6zm0 6v3a3 3 0 003 3h3m6-3a3 3 0 100 6 3 3 0 000-6zm0-6V9a3 3 0 00-3-3h-3" },
   { id: "proofs", label: "Proofs", icon: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M9 15l2 2 4-4" },
   { id: "intake", label: "Intake Forms", icon: "M9 3h6a1 1 0 011 1v1h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2V4a1 1 0 011-1zM8 11h8M8 15h5" },
+  { id: "library", label: "Content Library", icon: "M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15zM9 7h7M9 11h5" },
   { id: "updates", label: "Notifications", icon: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" },
 ];
 
 const SECTIONS = [
   { label: "Work", ids: ["mystuff", "hitlist", "sprints", "board"] },
   { label: "Manage", ids: ["projects", "workflows", "proofs", "intake", "updates"] },
+  { label: "Library", ids: ["library"] },
+];
+
+// Content Library sub-pages shown under the nav item while the library is open.
+// ids match the library page's own views (content-library/content-library-prototype.html).
+const LIBRARY_PAGES = [
+  { id: "all", label: "All assets" },
+  { id: "new", label: "New this week" },
+  { id: "popular", label: "Most popular" },
+  { id: "collections", label: "Collections" },
+  { id: "selections", label: "My selections" },
+  { id: "mycolls", label: "My collections" },
+  { id: "favorites", label: "Favorites" },
+  { id: "recent", label: "Recently viewed" },
 ];
 
 const GET_STARTED_ICON = "M12 2a10 10 0 100 20 10 10 0 000-20zm-2 6l6 4-6 4V8z";
@@ -34,7 +49,7 @@ function NavIcon({ path, color }) {
   );
 }
 
-export default function Sidebar({ view, onNavigate, user, onSignOut, collapsed, onToggle, projects, activeProjectId, onProjectChange, onCreateProject, unreadNotifCount = 0, userRole }) {
+export default function Sidebar({ view, onNavigate, user, onSignOut, collapsed, onToggle, projects, activeProjectId, onProjectChange, onCreateProject, unreadNotifCount = 0, userRole, libraryPage, onLibraryNavigate }) {
   const canCreateProjects = userRole === "admin" || userRole === "super_user";
   const [projDropdownOpen, setProjDropdownOpen] = useState(false);
   const [closedSections, setClosedSections] = useState({});
@@ -158,8 +173,8 @@ export default function Sidebar({ view, onNavigate, user, onSignOut, collapsed, 
                 const item = NAV_ITEMS.find((n) => n.id === id);
                 const active = view === item.id;
                 return (
+                  <Fragment key={item.id}>
                   <button
-                    key={item.id}
                     onClick={() => onNavigate(item.id)}
                     title={collapsed ? item.label : undefined}
                     style={{
@@ -197,6 +212,22 @@ export default function Sidebar({ view, onNavigate, user, onSignOut, collapsed, 
                       </>
                     )}
                   </button>
+                  {item.id === "library" && active && !collapsed && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 1, margin: "2px 0 4px 21px", paddingLeft: 12, borderLeft: `1px solid ${c.sidebarBorder}` }}>
+                      {LIBRARY_PAGES.map((p) => {
+                        const on = libraryPage === p.id;
+                        return (
+                          <button key={p.id} onClick={() => onLibraryNavigate && onLibraryNavigate(p.id)}
+                            style={{ display: "block", textAlign: "left", width: "100%", padding: "6px 10px", borderRadius: 6, border: "none", background: on ? c.sidebarActiveBg : "transparent", color: on ? c.sidebarText : c.sidebarMuted, fontSize: 13, fontWeight: on ? 500 : 400, fontFamily: FONT, cursor: "pointer", whiteSpace: "nowrap" }}
+                            onMouseEnter={(e) => { if (!on) e.currentTarget.style.background = c.sidebarHoverBg; }}
+                            onMouseLeave={(e) => { if (!on) e.currentTarget.style.background = "transparent"; }}>
+                            {p.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  </Fragment>
                 );
               })}
             </div>

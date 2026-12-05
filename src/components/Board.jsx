@@ -22,6 +22,7 @@ import ProofsView from "./proofing/ProofsView";
 import ProjectPage from "./ProjectPage";
 import SprintsView from "./SprintsView";
 import IntakeFormsView from "./intake/IntakeFormsView";
+import LibraryView from "./LibraryView";
 import { ProofLinkContext } from "../lib/proofLinks.jsx";
 
 export default function Board({ user, onSignOut }) {
@@ -29,6 +30,8 @@ export default function Board({ user, onSignOut }) {
   const [tasks, setTasks] = useState([]);
   const [view, setView] = useState("mystuff");
   const [intakeVisit, setIntakeVisit] = useState(0);
+  const [libraryTarget, setLibraryTarget] = useState({ page: "home", n: 0 }); // page the sidebar asked the library to open
+  const [libraryPage, setLibraryPage] = useState("home"); // page the library is showing (reported back by it)
   const [mode, setMode] = useState("user"); // 'user' | 'admin'
   const [modal, setModal] = useState(null);
   const [proofFocus, setProofFocus] = useState(null);
@@ -250,6 +253,7 @@ export default function Board({ user, onSignOut }) {
   };
 
   const handleNavigate = (id) => {
+    if (id === "library") setLibraryTarget({ page: "home", n: Date.now() }); // the nav item itself opens the library home
     if (id === "intake") setIntakeVisit((n) => n + 1); // the nav item always lands on the forms overview
     setView(id);
   };
@@ -257,7 +261,7 @@ export default function Board({ user, onSignOut }) {
   return (
     <ProofLinkContext.Provider value={proofLinks}>
     <div style={{ fontFamily: FONT, background: c.bg, minHeight: "100vh", color: c.text, "--card-bg": c.bgCard, "--card-hover": c.bgCardHover, "--border": c.border, "--border-subtle": c.borderSubtle, "--text": c.text, "--text-secondary": c.textSecondary, "--text-muted": c.textMuted, "--bg": c.bg, "--bg-input": c.bgInput }}>
-      <Sidebar view={view === "project" ? "projects" : view} onNavigate={handleNavigate} user={user} onSignOut={onSignOut} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((p) => !p)} projects={projects} activeProjectId={activeProjectId} onProjectChange={openProject} onCreateProject={() => setShowCreateProject(true)} unreadNotifCount={unreadNotifCount} userRole={userRole} />
+      <Sidebar view={view === "project" ? "projects" : view} onNavigate={handleNavigate} user={user} onSignOut={onSignOut} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((p) => !p)} projects={projects} activeProjectId={activeProjectId} onProjectChange={openProject} onCreateProject={() => setShowCreateProject(true)} unreadNotifCount={unreadNotifCount} userRole={userRole} libraryPage={libraryPage} onLibraryNavigate={(p) => { setMode("user"); setView("library"); setLibraryTarget({ page: p, n: Date.now() }); }} />
 
       {/* Main content — offset for fixed sidebar, full viewport height, no page scroll */}
       <div style={{ marginLeft: sidebarCollapsed ? COLLAPSED_W : EXPANDED_W, transition: "margin-left 0.2s ease", height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -273,7 +277,7 @@ export default function Board({ user, onSignOut }) {
           })}
         </div>
         {/* Project tab bar — Chrome-style tabs */}
-        <div style={{ flexShrink: 0, background: c.bgCardHover || c.bg, borderBottom: `1px solid ${c.border}`, display: mode === "admin" ? "none" : "flex", alignItems: "flex-end", padding: "8px 20px 0", overflowX: "auto", overflowY: "hidden", gap: 4 }}>
+        <div style={{ flexShrink: 0, background: c.bgCardHover || c.bg, borderBottom: `1px solid ${c.border}`, display: mode === "admin" || view === "library" ? "none" : "flex", alignItems: "flex-end", padding: "8px 20px 0", overflowX: "auto", overflowY: "hidden", gap: 4 }}>
           {openProjectIds.map((pid) => {
             const proj = projects.find((p) => p.id === pid);
             const isActive = pid === activeProjectId;
@@ -354,6 +358,10 @@ export default function Board({ user, onSignOut }) {
         </div>
 
         {/* View area — fills remaining height, scrolls internally */}
+        {/* Content Library fills the whole view area; its page brings its own layout */}
+        {mode !== "admin" && view === "library" ? (
+          <div style={{ flex: 1, minHeight: 0 }}><LibraryView target={libraryTarget} onPageChange={setLibraryPage} /></div>
+        ) : (
         <div style={{ flex: 1, overflow: "auto", padding: "20px 28px 40px", overscrollBehavior: "contain" }}>
           {mode === "admin" ? (
             <AdminView tasks={tasks.filter((t) => !t.is_personal)} projects={projects} />
@@ -412,6 +420,7 @@ export default function Board({ user, onSignOut }) {
             : <ProjectsView projects={projects} tasks={tasks} onOpenProject={(id) => { openProject(id); setView("project"); }} onProjectsUpdate={setProjects} userRole={userRole} />)}
           </>)}
         </div>
+        )}
       </div>
 
       {/* Modals */}
