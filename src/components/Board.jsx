@@ -21,12 +21,14 @@ import SettingsView from "./SettingsView";
 import ProofsView from "./proofing/ProofsView";
 import ProjectPage from "./ProjectPage";
 import SprintsView from "./SprintsView";
+import IntakeFormsView from "./intake/IntakeFormsView";
 import { ProofLinkContext } from "../lib/proofLinks.jsx";
 
 export default function Board({ user, onSignOut }) {
   const c = useColors();
   const [tasks, setTasks] = useState([]);
   const [view, setView] = useState("mystuff");
+  const [intakeVisit, setIntakeVisit] = useState(0);
   const [mode, setMode] = useState("user"); // 'user' | 'admin'
   const [modal, setModal] = useState(null);
   const [proofFocus, setProofFocus] = useState(null);
@@ -248,6 +250,7 @@ export default function Board({ user, onSignOut }) {
   };
 
   const handleNavigate = (id) => {
+    if (id === "intake") setIntakeVisit((n) => n + 1); // the nav item always lands on the forms overview
     setView(id);
   };
 
@@ -360,6 +363,8 @@ export default function Board({ user, onSignOut }) {
             <SettingsView user={user} />
           ) : view === "proofs" ? (
             <ProofsView projects={projects} focus={proofFocus} onFocusHandled={() => setProofFocus(null)} />
+          ) : view === "intake" ? (
+            <IntakeFormsView key={intakeVisit} user={user} />
           ) : projects.length === 0 && userRole !== "admin" && !["workflows", "projects", "project"].includes(view) ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "60px 20px", textAlign: "center" }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>&#128274;</div>
