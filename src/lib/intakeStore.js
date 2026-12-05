@@ -83,7 +83,23 @@ export function buildRow(form, answers, submittedAt) {
   return row;
 }
 
+// Saved progress on a form that has not been submitted yet: the answers so far and the step the
+// person was on, kept per form and per person so they can close the page and come back.
+const draftKey = (formId, user) => `projecthq-intake-draft:${formId}:${user?.email || "anonymous"}`;
+export function loadDraft(formId, user) {
+  try { return JSON.parse(localStorage.getItem(draftKey(formId, user))); } catch { return null; }
+}
+export function saveDraft(formId, user, answers, stepIndex) {
+  const draft = { answers, stepIndex, savedAt: new Date().toISOString() };
+  try { localStorage.setItem(draftKey(formId, user), JSON.stringify(draft)); } catch { return null; }
+  return draft;
+}
+export function clearDraft(formId, user) {
+  try { localStorage.removeItem(draftKey(formId, user)); } catch { /* ignore */ }
+}
+
 export function saveSubmission(form, answers, user) {
+  clearDraft(form.id, user);
   const submittedAt = new Date().toISOString();
   const submitter = submitterFrom(user, answers);
   const submission = {
