@@ -23,6 +23,7 @@ import ProjectPage from "./ProjectPage";
 import SprintsView from "./SprintsView";
 import IntakeFormsView from "./intake/IntakeFormsView";
 import LibraryView from "./LibraryView";
+import MakeStudioView from "./make/MakeStudioView";
 import { ProofLinkContext } from "../lib/proofLinks.jsx";
 
 export default function Board({ user, onSignOut }) {
@@ -371,6 +372,8 @@ export default function Board({ user, onSignOut }) {
             <SettingsView user={user} />
           ) : view === "proofs" ? (
             <ProofsView projects={projects} focus={proofFocus} onFocusHandled={() => setProofFocus(null)} />
+          ) : view === "make" ? (
+            <MakeStudioView />
           ) : view === "intake" ? (
             <IntakeFormsView key={intakeVisit} user={user} />
           ) : projects.length === 0 && userRole !== "admin" && !["workflows", "projects", "project"].includes(view) ? (

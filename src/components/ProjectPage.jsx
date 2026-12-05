@@ -92,7 +92,7 @@ export default function ProjectPage({ project, tasks, onTaskClick, onAddTask, on
             <div key={p.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "10px 12px", marginTop: 8, borderRadius: 8, background: c.bg, border: `1px solid ${c.border}` }}>
               <div style={{ minWidth: 0 }}>
                 <span onClick={() => proofCtx.openProof(p.id)} style={{ fontSize: 13.5, fontWeight: 600, color: c.accentBlue, cursor: "pointer", fontFamily: FONT }}>{p.title} ↗</span>
-                <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT, marginTop: 2 }}>Proof · Version {p.version}{taskTitle(p.taskId) ? <> · for task "{taskTitle(p.taskId)}"</> : null}</div>
+                <div style={{ fontSize: 12, color: c.textMuted, fontFamily: FONT, marginTop: 2 }}>Proof · Document v{p.docVersion || 1} · Round {p.version - (p.roundBase || 0)}{taskTitle(p.taskId) ? <> · for task "{taskTitle(p.taskId)}"</> : null}</div>
               </div>
               <StatusPill status={p.status} />
             </div>

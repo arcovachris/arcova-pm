@@ -32,6 +32,14 @@ export const DECISION_HELP = {
   rejected: "Not approved. Needs significant rework.",
 };
 
+// Document version vs. review round.
+// A proof belongs to one document version (docVersion: 1, 2, 3...). That number is fixed while
+// the proof is in review and is never reused once approved. Each time a file is routed is a
+// round. Internally `version` still counts every routed file; roundBase is the count at the
+// point the current document version opened, so the round shown is version - roundBase.
+export const docVersionOf = (x) => x.docVersion || 1;
+export const roundOf = (x) => x.version - (x.roundBase || 0);
+
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
 // ── Uploaded files (IndexedDB) ────────────────────────────────────────────────
@@ -111,7 +119,7 @@ function seed() {
         { id: uid(), authorId: "u7", page: 2, version: 1, createdAt: h(34), resolved: false, text: "Love the pricing table. Could we add the annual discount?", replies: [], markup: { type: "pin", color: "#c99a2e", x: 520, y: 420 } },
       ],
       activity: [
-        { ts: h(52), text: "You routed Version 1." },
+        { ts: h(52), text: "You routed Round 1." },
         { ts: h(52), text: "Stage 1 (Internal): review email sent to Maya Patel, Jordan Lee, Sam Okafor." },
         { ts: h(28), text: "Stage 1 (Internal) approved by everyone." },
         { ts: h(27), text: "Stage 2 (Compliance): review email sent to Priya Shah, Daniel Kim." },
@@ -127,7 +135,7 @@ function seed() {
         { id: uid(), authorId: "u6", page: 1, version: 1, createdAt: h(23), resolved: false, text: "Revenue figure is out of date. Please use the closed October number and send it back to me.", replies: [], markup: { type: "ellipse", color: "#c8473f", x: 62, y: 290, w: 340, h: 140 } },
       ],
       activity: [
-        { ts: h(76), text: "You routed Version 1." },
+        { ts: h(76), text: "You routed Round 1." },
         { ts: h(76), text: "Stage 1 (Leadership): review email sent to Elena Torres, Marcus Reid, Maya Patel." },
         { ts: h(22), text: "Stage 1 (Leadership) is on hold: Marcus Reid selected Changes needed." },
       ],
@@ -141,7 +149,7 @@ function seed() {
       ],
       comments: [],
       activity: [
-        { ts: h(9), text: "Maya Patel routed Version 1." },
+        { ts: h(9), text: "Maya Patel routed Round 1." },
         { ts: h(9), text: "Stage 1 (Internal): review email sent to You, Jordan Lee." },
       ],
     },
@@ -160,9 +168,9 @@ function seed() {
         { id: uid(), authorId: "u2", page: 1, version: 1, createdAt: h(151), resolved: true, text: "Headline is hard to read on this background. Can we lighten it and shorten the line?", replies: [], markup: { type: "rect", color: "#c8473f", x: 55, y: 90, w: 620, h: 90 } },
       ],
       activity: [
-        { ts: h(170), text: "You routed Version 1." },
+        { ts: h(170), text: "You routed Round 1." },
         { ts: h(146), text: "Stage 1 (Review) is on hold: Jordan Lee selected Changes needed." },
-        { ts: h(130), text: "You routed Version 2, starting again at Stage 1 (Review)." },
+        { ts: h(130), text: "You routed Round 2, starting again at Stage 1 (Review)." },
         { ts: h(110), text: "All stages approved. This asset is approved for external use." },
       ],
     },
@@ -182,7 +190,7 @@ function seed() {
           markup: { type: "arrow", color: "#c8473f", x1: 650, y1: 860, x2: 570, y2: 792 } },
       ],
       activity: [
-        { ts: h(30), text: "You routed Version 1." },
+        { ts: h(30), text: "You routed Round 1." },
         { ts: h(30), text: "Stage 1 (Design check): review email sent to Jordan Lee." },
         { ts: h(20), text: "Stage 1 (Design check) approved by everyone." },
         { ts: h(19), text: "Stage 2 (Compliance): review email sent to Priya Shah." },
@@ -200,7 +208,7 @@ function seed() {
         { id: uid(), authorId: "u7", page: 1, version: 1, createdAt: h(9), resolved: false, text: "Step 3 reads a little thin. Could we add one concrete example?", replies: [], markup: { type: "pin", color: "#c99a2e", x: 640, y: 640 } },
       ],
       activity: [
-        { ts: h(14), text: "You routed Version 1." },
+        { ts: h(14), text: "You routed Round 1." },
         { ts: h(14), text: "Stage 1 (Editorial review): review email sent to Maya Patel, Sam Okafor." },
       ],
     },
@@ -295,15 +303,15 @@ export function needsAction(p, userId) {
 export const setPersona = (id) => mutate((s) => { s.persona = id; });
 export const resetDemo = () => commit(seed());
 
-export function createProof({ title, fileName, fileType, fileKey, stages, ownerId, projectId, taskId }) {
+export function createProof({ title, fileName, fileType, fileKey, stages, ownerId, projectId, taskId, docVersion = 1 }) {
   const id = "p-" + uid();
   mutate((s) => {
     const p = {
-      id, title, fileName, fileType, fileKey, ownerId, createdAt: nowIso(), version: 1, status: "in_review", currentStage: 0,
+      id, title, fileName, fileType, fileKey, ownerId, createdAt: nowIso(), version: 1, docVersion, roundBase: 0, status: "in_review", currentStage: 0,
       stages: stages.map((st) => stage(st.name, st.recipients.map((x) => r(x.userId, x.role)))),
       comments: [], activity: [], history: [], routedAt: nowIso(), versionNote: "", projectId: projectId || null, taskId: taskId || null,
     };
-    log(p, `${person(ownerId).name} routed Version 1.`);
+    log(p, `${person(ownerId).name} routed document version ${docVersion}, Round 1.`);
     activateStage(p, 0);
     s.proofs.unshift(p);
   });
@@ -374,19 +382,23 @@ export function resendToBlockers(id) {
 export function advanceStage(id) {
   withProof(id, (p) => { if (p.status !== "approved") completeStage(p, `moved forward by ${person(p.ownerId).name}`); });
 }
-// Owner: route a new version. The outgoing version is frozen into history with its own file,
-// routing, decisions and comments, so Version 1, Version 2, ... each stay on the record.
+// Owner: route a revised file. The outgoing round is frozen into history with its own file,
+// routing, decisions and comments, so Round 1, Round 2, ... each stay on the record.
+// While the proof is in review this is the next round of the same document version. Once the
+// proof is approved that version is closed, so a new file opens the next document version at Round 1.
 // startStage lets the owner skip stages that already approved the previous version.
 export function routeVersion(id, { fileName, fileType, fileKey, startStage = 0, note = "" }) {
   withProof(id, (p) => {
     const ts = nowIso();
     p.history = p.history || [];
     p.history.push({
-      version: p.version, fileName: p.fileName, fileType: p.fileType, fileKey: p.fileKey, sampleId: p.sampleId || null,
+      version: p.version, docVersion: docVersionOf(p), roundBase: p.roundBase || 0, fileName: p.fileName, fileType: p.fileType, fileKey: p.fileKey, sampleId: p.sampleId || null,
       routedAt: p.routedAt || p.createdAt, closedAt: ts, status: p.status, currentStage: p.currentStage, note: p.versionNote || "",
       stages: structuredClone(p.stages),
     });
     const from = p.version;
+    const reopened = p.status === "approved";
+    if (reopened) { p.docVersion = docVersionOf(p) + 1; p.roundBase = p.version; }
     p.version += 1;
     Object.assign(p, { fileName, fileType, fileKey, sampleId: null, routedAt: ts, versionNote: note });
     p.stages.forEach((st, i) => {
@@ -395,7 +407,9 @@ export function routeVersion(id, { fileName, fileType, fileKey, startStage = 0, 
       delete st.carriedFrom;
       st.recipients.forEach((x) => Object.assign(x, { sentAt: null, openedAt: null, commentedAt: null, decision: null, decidedAt: null }));
     });
-    log(p, `${person(p.ownerId).name} routed Version ${p.version}, starting ${startStage === 0 ? "again " : ""}at ${stageLabel(p, startStage)}.`);
+    log(p, reopened
+      ? `${person(p.ownerId).name} opened document version ${p.docVersion} and routed Round 1.`
+      : `${person(p.ownerId).name} routed Round ${roundOf(p)}, starting ${startStage === 0 ? "again " : ""}at ${stageLabel(p, startStage)}.`);
     activateStage(p, startStage);
   });
 }

@@ -90,7 +90,7 @@ export function StageTracker({ proof, compact }) {
           <div key={st.id} style={{ border: `1px solid ${c.border}`, borderRadius: 8, padding: "10px 12px", background: c.bg, opacity: st.status === "pending" ? 0.7 : 1 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8, gap: 8 }}>
               <div style={{ fontSize: 12.5, fontWeight: 600, color: c.text }}>Stage {i + 1} · {st.name}</div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: col, whiteSpace: "nowrap" }}>{st.carriedFrom ? `Approved on V${st.carriedFrom}` : stageStatusLabel[st.status]}</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: col, whiteSpace: "nowrap" }}>{st.carriedFrom ? "Approved in an earlier round" : stageStatusLabel[st.status]}</div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
               {st.recipients.map((rec) => (
@@ -126,9 +126,9 @@ export function PersonaSwitch({ persona }) {
   );
 }
 
-// The version number identifies a routing round, so it is always shown the same way.
+// The round badge: one routed file within a document version. Pass roundOf(proof) as n.
 export function VersionBadge({ n, muted, size = 12 }) {
   const c = useColors();
-  return <span title={`Version ${n}`} style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontFamily: FONT, fontSize: size, fontWeight: 700, letterSpacing: "0.02em", background: muted ? "transparent" : c.accentBlue, color: muted ? c.textSecondary : "#fff", border: `1px solid ${muted ? c.border : c.accentBlue}`, whiteSpace: "nowrap", flexShrink: 0 }}>V{n}</span>;
+  return <span title={`Round ${n}`} style={{ display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: 6, fontFamily: FONT, fontSize: size, fontWeight: 700, letterSpacing: "0.02em", background: muted ? "transparent" : c.accentBlue, color: muted ? c.textSecondary : "#fff", border: `1px solid ${muted ? c.border : c.accentBlue}`, whiteSpace: "nowrap", flexShrink: 0 }}>R{n}</span>;
 }
 export const versionOutcome = { held: "Changes requested", in_review: "Replaced during review", approved: "Approved" };

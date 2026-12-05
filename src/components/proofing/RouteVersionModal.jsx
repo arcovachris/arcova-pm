@@ -1,14 +1,17 @@
 import { useState, useRef } from "react";
 import { FONT } from "../../utils/constants";
 import { useColors } from "../../lib/theme.jsx";
-import { uid, putFile, fileTypeOf, routeVersion, person } from "../../lib/proofStore";
+import { uid, putFile, fileTypeOf, routeVersion, person, roundOf, docVersionOf } from "../../lib/proofStore";
 import { Btn, VersionBadge } from "./ui";
 
-// Owner uploads a revised file and routes it as the next version of the same proof.
+// Owner uploads a revised file. In review it is the next round of the same document version;
+// after approval it opens the next document version at Round 1.
 export default function RouteVersionModal({ proof, onClose }) {
   const c = useColors();
   const fileRef = useRef(null);
-  const next = proof.version + 1;
+  const reopening = proof.status === "approved";
+  const next = reopening ? 1 : roundOf(proof) + 1;
+  const heading = reopening ? `Open document version ${docVersionOf(proof) + 1}` : `Route Round ${next}`;
   const [file, setFile] = useState(null);
   const [note, setNote] = useState("");
   const [startStage, setStartStage] = useState(0);
@@ -35,12 +38,12 @@ export default function RouteVersionModal({ proof, onClose }) {
       <div style={{ width: "100%", maxWidth: 560, background: c.bgCard, border: `1px solid ${c.border}`, borderRadius: 12, boxShadow: "0 20px 60px rgba(0,0,0,0.25)", color: c.text }}>
         <div style={{ padding: "20px 24px 14px", borderBottom: `1px solid ${c.border}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <VersionBadge n={proof.version} muted />
+            <VersionBadge n={roundOf(proof)} muted />
             <span style={{ color: c.textMuted }}>→</span>
             <VersionBadge n={next} />
-            <h2 style={{ fontSize: 22, margin: 0 }}>Route Version {next}</h2>
+            <h2 style={{ fontSize: 22, margin: 0 }}>{heading}</h2>
           </div>
-          <div style={{ fontSize: 13, color: c.textSecondary, marginTop: 6 }}>{proof.title}. Version {proof.version} is closed and kept on record with its comments and decisions.</div>
+          <div style={{ fontSize: 13, color: c.textSecondary, marginTop: 6 }}>{proof.title}. {reopening ? `Document version ${docVersionOf(proof)} is approved and its number is never reused.` : `This is still document version ${docVersionOf(proof)}.`} Round {roundOf(proof)} is closed and kept on record with its comments and decisions.</div>
         </div>
 
         <div style={{ padding: "18px 24px", display: "flex", flexDirection: "column", gap: 16 }}>
@@ -60,7 +63,7 @@ export default function RouteVersionModal({ proof, onClose }) {
 
           {lastStart > 0 && (
             <div>
-              <span style={label}>Where should Version {next} start?</span>
+              <span style={label}>Where should Round {next} start?</span>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {proof.stages.slice(0, lastStart + 1).map((st, i) => {
                   const on = startStage === i;
@@ -69,7 +72,7 @@ export default function RouteVersionModal({ proof, onClose }) {
                       <input type="radio" name="start-stage" checked={on} onChange={() => setStartStage(i)} style={{ marginTop: 2 }} />
                       <span>
                         <strong>Stage {i + 1} · {st.name}</strong>
-                        <span style={{ display: "block", fontSize: 12, color: c.textSecondary }}>{i === 0 ? "Everyone reviews the new version from the beginning." : `Skip ${i === 1 ? "Stage 1" : `Stages 1 to ${i}`}: their approval of Version ${proof.version} carries over.`}</span>
+                        <span style={{ display: "block", fontSize: 12, color: c.textSecondary }}>{i === 0 ? "Everyone reviews the revised file from the beginning." : `Skip ${i === 1 ? "Stage 1" : `Stages 1 to ${i}`}: their approval in Round ${roundOf(proof)} carries over.`}</span>
                       </span>
                     </label>
                   );
@@ -83,7 +86,7 @@ export default function RouteVersionModal({ proof, onClose }) {
           <div style={{ fontSize: 12.5, color: c.textSecondary }}>{file ? `Emails ${emailed.join(", ")} (simulated).` : "Choose the revised file to continue."}</div>
           <div style={{ display: "flex", gap: 8 }}>
             <Btn onClick={onClose}>Cancel</Btn>
-            <Btn primary disabled={!file || busy} onClick={submit}>Route Version {next}</Btn>
+            <Btn primary disabled={!file || busy} onClick={submit}>{heading}</Btn>
           </div>
         </div>
       </div>

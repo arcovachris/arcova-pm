@@ -4,20 +4,49 @@
     {
       "name": "project-hq-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "project-hq-demo-build",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "preview", "--port", "4173", "--strictPort"],
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
       "port": 4173
     },
     {
       "name": "proofs-demo",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "--mode", "demo", "--port", "3001", "--strictPort"],
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "demo",
+        "--port",
+        "3001",
+        "--strictPort"
+      ],
       "port": 3001
+    },
+    {
+      "name": "project-hq-sample-data",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--mode",
+        "production",
+        "--port",
+        "3002",
+        "--strictPort"
+      ],
+      "port": 3002
     }
   ]
 }
