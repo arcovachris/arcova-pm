@@ -218,7 +218,7 @@ export default function TaskModal({ task, onSave, onDelete, onClose, allTasks, o
                     <span onClick={() => proofCtx.openProof(p.id)} style={{ fontSize: 13, fontWeight: 600, color: c.text, cursor: "pointer", textDecoration: "underline", textDecorationColor: c.border }}>{p.title}</span>
                     <StatusPill status={p.status} />
                   </div>
-                  <div style={{ fontSize: 11.5, color: c.textMuted, marginTop: 4 }}>Version {p.version} · {p.fileName}</div>
+                  <div style={{ fontSize: 11.5, color: c.textMuted, marginTop: 4 }}>Document v{p.docVersion || 1} · Round {p.version - (p.roundBase || 0)} · {p.fileName}</div>
                 </div>
               ))}
             </div>

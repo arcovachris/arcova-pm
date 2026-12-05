@@ -12,13 +12,14 @@ const NAV_ITEMS = [
   { id: "proofs", label: "Proofs", icon: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M9 15l2 2 4-4" },
   { id: "intake", label: "Intake Forms", icon: "M9 3h6a1 1 0 011 1v1h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2V4a1 1 0 011-1zM8 11h8M8 15h5" },
   { id: "library", label: "Content Library", icon: "M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15zM9 7h7M9 11h5" },
+  { id: "make", label: "Make Studio", icon: "M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z" },
   { id: "updates", label: "Notifications", icon: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" },
 ];
 
 const SECTIONS = [
   { label: "Work", ids: ["mystuff", "hitlist", "sprints", "board"] },
   { label: "Manage", ids: ["projects", "workflows", "proofs", "intake", "updates"] },
-  { label: "Library", ids: ["library"] },
+  { label: "Library", ids: ["library", "make"] },
 ];
 
 // Content Library sub-pages shown under the nav item while the library is open.

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FONT } from "../../utils/constants";
 import { useColors } from "../../lib/theme.jsx";
 import {
-  DECISIONS, DECISION_HELP, person, recipientOf, canSee, versionsOf,
+  DECISIONS, DECISION_HELP, person, recipientOf, canSee, versionsOf, roundOf, docVersionOf,
   markOpened, addComment, addReply, toggleResolved, deleteComment, setDecision, resendToBlockers, advanceStage,
 } from "../../lib/proofStore";
 import { Avatar, Btn, StatusPill, StageTracker, PersonaSwitch, VersionBadge, versionOutcome, toneColor, stageColor, GREEN, fmt, ago } from "./ui";
@@ -64,6 +64,7 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
   const isCurrent = !snap;
   const proof = snap ? { ...live, ...snap } : live;
   const versions = versionsOf(live);
+  const roundLabel = (v) => { const x = v === live.version ? live : live.history.find((h) => h.version === v); return `Round ${roundOf(x)}${docVersionOf(x) !== docVersionOf(live) ? ` of document v${docVersionOf(x)}` : ""}`; };
   const [routing, setRouting] = useState(false);
   const c = useColors();
   const [pickedTool, setTool] = useState("select");
@@ -209,10 +210,11 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
           <h2 style={{ fontSize: 20, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{proof.title}</h2>
           <div style={{ fontSize: 11.5, color: c.textMuted }}>{proof.fileName} · from {isOwner ? "you" : person(proof.ownerId).name} · routed {fmt(proof.routedAt || proof.createdAt)}</div>
         </div>
-        <VersionBadge n={proof.version} muted={!isCurrent} size={13} />
+        <span style={{ fontSize: 12.5, fontWeight: 600, color: c.textSecondary, whiteSpace: "nowrap" }}>Document v{docVersionOf(proof)}</span>
+        <VersionBadge n={roundOf(proof)} muted={!isCurrent} size={13} />
         {versions.length > 1 && (
-          <select aria-label="Version" value={viewV} onChange={(e) => setViewV(Number(e.target.value))} style={{ padding: "5px 8px", borderRadius: 8, border: `1px solid ${c.border}`, background: c.bgInput, color: c.text, fontFamily: FONT, fontSize: 12.5 }}>
-            {versions.slice().reverse().map((v) => <option key={v} value={v}>Version {v}{v === live.version ? " (current)" : ""}</option>)}
+          <select aria-label="Round" value={viewV} onChange={(e) => setViewV(Number(e.target.value))} style={{ padding: "5px 8px", borderRadius: 8, border: `1px solid ${c.border}`, background: c.bgInput, color: c.text, fontFamily: FONT, fontSize: 12.5 }}>
+            {versions.slice().reverse().map((v) => <option key={v} value={v}>{roundLabel(v)}{v === live.version ? " (current)" : ""}</option>)}
           </select>
         )}
         {isCurrent ? <StatusPill status={proof.status} /> : <span style={{ padding: "3px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: c.textSecondary, border: `1px solid ${c.border}`, whiteSpace: "nowrap" }}>Closed · {versionOutcome[proof.status]}</span>}
@@ -233,8 +235,8 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
 
       {!isCurrent && (
         <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, padding: "7px 16px", background: `${c.accentAmber}22`, borderBottom: `1px solid ${c.border}`, fontSize: 12.5, color: c.text }}>
-          This is Version {proof.version}, routed {fmt(proof.routedAt)} and closed {fmt(proof.closedAt)}. It is read-only; the routing, comments and decisions shown are from that round.
-          <Btn small onClick={() => setViewV(live.version)}>Go to Version {live.version} (current)</Btn>
+          This is Round {roundOf(proof)} of document version {docVersionOf(proof)}, routed {fmt(proof.routedAt)} and closed {fmt(proof.closedAt)}. It is read-only; the routing, comments and decisions shown are from that round.
+          <Btn small onClick={() => setViewV(live.version)}>Go to Round {roundOf(live)} (current)</Btn>
         </div>
       )}
       {!allowed ? (
@@ -280,7 +282,7 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
           {/* Right pane */}
           <div style={{ width: 372, flexShrink: 0, borderLeft: `1px solid ${c.border}`, background: c.bgCard, display: "flex", flexDirection: "column", minHeight: 0 }}>
             <div style={{ display: "flex", borderBottom: `1px solid ${c.border}`, flexShrink: 0 }}>
-              {[["comments", `V${proof.version} comments (${numbered.length})`], ["tracking", "Tracking"]].map(([id, label]) => (
+              {[["comments", `Round ${roundOf(proof)} comments (${numbered.length})`], ["tracking", "Tracking"]].map(([id, label]) => (
                 <button key={id} onClick={() => setTab(id)} style={{ flex: 1, padding: "11px 0", background: "none", border: "none", borderBottom: `2px solid ${tab === id ? c.accentBlue : "transparent"}`, color: tab === id ? c.text : c.textSecondary, fontFamily: FONT, fontSize: 13, fontWeight: tab === id ? 600 : 500, cursor: "pointer" }}>{label}</button>
               ))}
             </div>
@@ -300,7 +302,7 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
                     </div>
                   ) : (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                      {canComment ? <Btn small onClick={() => setDraft({ page: null, markup: null })}>+ General comment</Btn> : <span style={{ fontSize: 12, color: c.textMuted }}>{isCurrent ? "This proof is approved and closed to new comments." : `Version ${proof.version} is closed to new comments.`}</span>}
+                      {canComment ? <Btn small onClick={() => setDraft({ page: null, markup: null })}>+ General comment</Btn> : <span style={{ fontSize: 12, color: c.textMuted }}>{isCurrent ? "This proof is approved and closed to new comments." : `Round ${roundOf(proof)} is closed to new comments.`}</span>}
                       <label style={{ fontSize: 12, color: c.textSecondary, display: "flex", alignItems: "center", gap: 5, cursor: "pointer" }}><input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} /> Show resolved</label>
                     </div>
                   )}
@@ -313,21 +315,21 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
                 </>
               ) : (
                 <>
-                  {proof.versionNote && isCurrent && <div style={{ fontSize: 12.5, color: c.textSecondary, lineHeight: 1.5, padding: "8px 10px", borderRadius: 8, background: c.bg, border: `1px solid ${c.border}` }}><strong style={{ color: c.text }}>What changed in V{proof.version}:</strong> {proof.versionNote}</div>}
+                  {proof.versionNote && isCurrent && <div style={{ fontSize: 12.5, color: c.textSecondary, lineHeight: 1.5, padding: "8px 10px", borderRadius: 8, background: c.bg, border: `1px solid ${c.border}` }}><strong style={{ color: c.text }}>What changed in Round {roundOf(proof)}:</strong> {proof.versionNote}</div>}
                   {versions.length > 1 && (
                     <>
-                      <div style={sectionLabel}>Versions</div>
+                      <div style={sectionLabel}>Rounds</div>
                       <button onClick={() => setViewV(live.version)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 8, border: `1px solid ${isCurrent ? c.accentBlue : c.border}`, background: c.bgCard, cursor: "pointer", fontFamily: FONT, fontSize: 12.5, color: c.textSecondary, textAlign: "left" }}>
-                        <VersionBadge n={live.version} /> Current · routed {fmt(live.routedAt || live.createdAt)}
+                        <VersionBadge n={roundOf(live)} /> Current · routed {fmt(live.routedAt || live.createdAt)}
                       </button>
                       {[...live.history].reverse().map((h) => (
                         <button key={h.version} onClick={() => setViewV(h.version)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 8, border: `1px solid ${viewV === h.version ? c.accentBlue : c.border}`, background: c.bgCard, cursor: "pointer", fontFamily: FONT, fontSize: 12.5, color: c.textSecondary, textAlign: "left" }}>
-                          <VersionBadge n={h.version} muted /> {versionOutcome[h.status]} · routed {fmt(h.routedAt)}
+                          <VersionBadge n={roundOf(h)} muted /> {versionOutcome[h.status]} · routed {fmt(h.routedAt)}
                         </button>
                       ))}
                     </>
                   )}
-                  <div style={sectionLabel}>Who has it{isCurrent ? "" : ` (Version ${proof.version})`}</div>
+                  <div style={sectionLabel}>Who has it{isCurrent ? "" : ` (Round ${roundOf(proof)})`}</div>
                   <StageTracker proof={proof} compact />
                   <div style={{ ...sectionLabel, marginTop: 8 }}>Activity</div>
                   {[...proof.activity].reverse().map((a, i) => (
@@ -340,11 +342,11 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
             {/* Decision / owner controls */}
             <div style={{ flexShrink: 0, borderTop: `1px solid ${c.border}`, padding: 14, background: c.bg }}>
               {!isCurrent ? (
-                <div style={{ fontSize: 12.5, color: c.textSecondary, lineHeight: 1.5 }}>Version {proof.version} is closed: <strong>{versionOutcome[proof.status]}</strong>. Decisions are made on Version {live.version}.</div>
+                <div style={{ fontSize: 12.5, color: c.textSecondary, lineHeight: 1.5 }}>Round {roundOf(proof)} is closed: <strong>{versionOutcome[proof.status]}</strong>. Decisions are made on Round {roundOf(live)}.</div>
               ) : locked ? (
                 <>
-                  <div style={{ fontSize: 13, color: GREEN, fontWeight: 600 }}>✓ Version {proof.version} is approved for external use</div>
-                  {isOwner && <Btn small style={{ marginTop: 10 }} onClick={() => setRouting(true)}>Route Version {proof.version + 1}</Btn>}
+                  <div style={{ fontSize: 13, color: GREEN, fontWeight: 600 }}>✓ Document version {docVersionOf(proof)} is approved for external use</div>
+                  {isOwner && <Btn small style={{ marginTop: 10 }} onClick={() => setRouting(true)}>Open document version {docVersionOf(proof) + 1}</Btn>}
                 </>
               ) : myTurn ? (
                 <>
@@ -373,11 +375,11 @@ export default function ProofViewer({ proof: live, persona, onClose }) {
                   <div style={{ ...sectionLabel, marginBottom: 8 }}>Owner controls</div>
                   <div style={{ fontSize: 12.5, color: c.textSecondary, lineHeight: 1.5, marginBottom: 10 }}>
                     {proof.status === "held"
-                      ? `Version ${proof.version}, Stage ${proof.currentStage + 1} is on hold. ${blockers.map((b) => person(b.userId).name).join(", ")} asked to see it again.`
-                      : `Version ${proof.version} is waiting on Stage ${proof.currentStage + 1} (${st.name}). It moves on by itself once every approver approves.`}
+                      ? `Round ${roundOf(proof)}, Stage ${proof.currentStage + 1} is on hold. ${blockers.map((b) => person(b.userId).name).join(", ")} asked to see it again.`
+                      : `Round ${roundOf(proof)} is waiting on Stage ${proof.currentStage + 1} (${st.name}). It moves on by itself once every approver approves.`}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <Btn primary={proof.status === "held"} onClick={() => setRouting(true)}>Upload &amp; route Version {proof.version + 1}</Btn>
+                    <Btn primary={proof.status === "held"} onClick={() => setRouting(true)}>Upload &amp; route Round {roundOf(proof) + 1}</Btn>
                     {proof.status === "held" && <Btn onClick={() => resendToBlockers(proof.id)}>Send back to {blockers.length === 1 ? person(blockers[0].userId).name : `${blockers.length} people`}</Btn>}
                     <Btn onClick={() => { if (window.confirm(`Move past Stage ${proof.currentStage + 1} without waiting for the remaining decisions?`)) advanceStage(proof.id); }}>Advance stage manually</Btn>
                   </div>

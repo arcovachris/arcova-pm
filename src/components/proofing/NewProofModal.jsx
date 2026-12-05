@@ -13,6 +13,7 @@ export default function NewProofModal({ templates, ownerId, projects = [], prese
   const fileRef = useRef(null);
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState("");
+  const [docVersion, setDocVersion] = useState(1);
   const [templateId, setTemplateId] = useState(templates[0]?.id || "custom");
   const [stages, setStages] = useState(() => cloneStages(templates[0]?.stages || [{ name: "Review", recipients: [] }]));
   const [saveAs, setSaveAs] = useState("");
@@ -46,7 +47,7 @@ export default function NewProofModal({ templates, ownerId, projects = [], prese
     const fileKey = "f-" + uid();
     await putFile(fileKey, file);
     if (saveAs.trim()) saveTemplate(saveAs.trim(), stages);
-    const id = createProof({ title: title.trim(), fileName: file.name, fileType: fileTypeOf(file), fileKey, stages, ownerId, projectId: projectId || null, taskId: taskId || null });
+    const id = createProof({ title: title.trim(), fileName: file.name, fileType: fileTypeOf(file), fileKey, stages, ownerId, projectId: projectId || null, taskId: taskId || null, docVersion: Math.max(1, Number(docVersion) || 1) });
     onCreated(id, stages[0].recipients.length);
   };
 
@@ -86,7 +87,11 @@ export default function NewProofModal({ templates, ownerId, projects = [], prese
           <div>
             <label style={label} htmlFor="proof-title">2 · Title</label>
             <input id="proof-title" style={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Spring campaign brochure" />
-            <div style={{ fontSize: 12, color: c.textMuted, marginTop: 5 }}>This is routed as Version 1. Revised files are routed later as Version 2, 3, and so on, under the same proof.</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 12.5, color: c.textSecondary }}>
+              <label htmlFor="proof-doc-version">Document version</label>
+              <input id="proof-doc-version" type="number" min="1" value={docVersion} onChange={(e) => setDocVersion(e.target.value)} style={{ ...input, width: 70 }} />
+            </div>
+            <div style={{ fontSize: 12, color: c.textMuted, marginTop: 5 }}>This is routed as Round 1. If changes are requested, the revised file is routed as Round 2, 3, and so on. The document version number stays the same until it is approved.</div>
           </div>
 
           <div>
@@ -149,7 +154,7 @@ export default function NewProofModal({ templates, ownerId, projects = [], prese
           <div style={{ fontSize: 12.5, color: problem ? c.textMuted : c.textSecondary }}>{problem || `${recipientCount} ${recipientCount === 1 ? "person" : "people"} across ${stages.length} ${stages.length === 1 ? "stage" : "stages"}. Stage 1 is emailed right away.`}</div>
           <div style={{ display: "flex", gap: 8 }}>
             <Btn onClick={onClose}>Cancel</Btn>
-            <Btn primary disabled={!!problem || busy} onClick={submit}>Route Version 1</Btn>
+            <Btn primary disabled={!!problem || busy} onClick={submit}>Route Round 1</Btn>
           </div>
         </div>
       </div>

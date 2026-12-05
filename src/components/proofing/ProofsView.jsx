@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { FONT } from "../../utils/constants";
 import { useColors } from "../../lib/theme.jsx";
-import { useProofStore, person, canSee, needsAction, recipientOf, resetDemo } from "../../lib/proofStore";
+import { useProofStore, person, canSee, needsAction, recipientOf, resetDemo, roundOf, docVersionOf } from "../../lib/proofStore";
 import { StatusPill, StageTracker, Btn, SOCD, PersonaSwitch, VersionBadge, versionOutcome, GREEN, ago } from "./ui";
 import NewProofModal from "./NewProofModal";
 import ProofViewer from "./ProofViewer";
@@ -43,7 +43,7 @@ export default function ProofsView({ projects = [], focus, onFocusHandled }) {
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 6 }}>
         <div>
           <h1 style={{ fontSize: 30, margin: 0, color: c.text }}>Proofs</h1>
-          <div style={{ fontSize: 13.5, color: c.textSecondary, marginTop: 4 }}>Route documents for review and approval, and see exactly where each one stands.</div>
+          <div style={{ fontSize: 13.5, color: c.textSecondary, marginTop: 4 }}>Route documents for review and approval, and see exactly where each one stands. A document version keeps its number through every review round.</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <PersonaSwitch persona={persona} />
@@ -86,9 +86,9 @@ export default function ProofsView({ projects = [], focus, onFocusHandled }) {
           if (!expanded) return (
             <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, background: c.bgCard, border: `1px solid ${c.border}`, borderRadius: 10, padding: "10px 14px" }}>
               {chevron}
-              <VersionBadge n={p.version} size={12} />
+              <VersionBadge n={roundOf(p)} size={12} />
               <h3 onClick={() => setOpenId(p.id)} style={{ fontSize: 15, margin: 0, color: c.text, cursor: "pointer", flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.title}</h3>
-              <span style={{ fontSize: 12, color: c.textMuted, whiteSpace: "nowrap" }}>Version {p.version}</span>
+              <span style={{ fontSize: 12, color: c.textMuted, whiteSpace: "nowrap" }}>Document v{docVersionOf(p)} · Round {roundOf(p)}</span>
               <StatusPill status={p.status} />
               <Btn small primary={waiting} onClick={() => setOpenId(p.id)}>{waiting ? "Review" : "Open"}</Btn>
             </div>
@@ -99,16 +99,16 @@ export default function ProofsView({ projects = [], focus, onFocusHandled }) {
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     {chevron}
-                    <VersionBadge n={p.version} size={13} />
+                    <VersionBadge n={roundOf(p)} size={13} />
                     <h3 onClick={() => setOpenId(p.id)} style={{ fontSize: 18, margin: 0, color: c.text, cursor: "pointer" }}>{p.title}</h3>
                   </div>
                   <div style={{ fontSize: 12, color: c.textMuted, marginTop: 4 }}>
-                    Version {p.version} · {p.fileName} · {isOwner ? "routed by you" : `from ${person(p.ownerId).name}`} {ago(p.routedAt || p.createdAt)} · {vComments} {vComments === 1 ? "comment" : "comments"}
+                    Document v{docVersionOf(p)} · Round {roundOf(p)} · {p.fileName} · {isOwner ? "routed by you" : `from ${person(p.ownerId).name}`} {ago(p.routedAt || p.createdAt)} · {vComments} {vComments === 1 ? "comment" : "comments"}
                   </div>
                   {(p.projectId || p.taskId) && <div style={{ marginTop: 8 }}><ProofSource proof={p} compact /></div>}
                   {(p.history || []).length > 0 && (
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 6, fontSize: 11.5, color: c.textMuted }}>
-                      Earlier: {p.history.map((h) => <span key={h.version} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><VersionBadge n={h.version} muted size={10.5} /> {versionOutcome[h.status]}</span>)}
+                      Earlier: {p.history.map((h) => <span key={h.version} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><VersionBadge n={roundOf(h)} muted size={10.5} /> {versionOutcome[h.status]}</span>)}
                     </div>
                   )}
                 </div>
